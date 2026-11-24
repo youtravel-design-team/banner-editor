@@ -46,10 +46,12 @@
 .igc__txt--top { top: 47px; }
 .igc__title { margin: 0 0 38px; font-weight: 700; font-size: calc(var(--ts, 150) * 1px); line-height: 1.12; letter-spacing: -.03em;
   color: var(--ig-title); text-shadow: 1px 3px 60px rgba(153,153,169,.35); text-wrap: balance; }
-.igc__sub { margin: 0; font-weight: 700; font-size: 40px; line-height: 32px; letter-spacing: -.03em; color: var(--ig-sub); }
+.igc__sub { margin: -8px 0 -10px; padding: 8px 0 10px; font-weight: 700; font-size: 40px; line-height: 32px; letter-spacing: -.03em; color: var(--ig-sub); }
+/* строка 32px ниже кегля 40px: паддинг расширяет область градиента (background-clip: text), отрицательный margin сохраняет раскладку */
 .igc__p { margin: 27px 0 0; max-width: 700px; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
   font-weight: 400; font-size: 32px; line-height: 38px; letter-spacing: -.03em; color: var(--ig-text); }
 .igc__txt > :last-child { margin-bottom: 0; }
+.igc__txt > .igc__sub:last-child { margin-bottom: -10px; }
 
 /* текст на фото — светлый, градиентом как в макете */
 .igc[data-type^="cover"] .igc__title, .igc[data-type^="cover"] .igc__sub, .igc[data-type^="cover"] .igc__p { color: var(--ig-ink); text-shadow: none; }
