@@ -119,3 +119,11 @@
 .tsb[data-size="343x188"] .tsb__logo--br { right: 10px; bottom: 10px; }
 .tsb[data-logo="tl"] .tsb__content { top: calc(14px + var(--logo) + 2px); }
 .tsb[data-size="343x188"][data-logo="tl"] .tsb__content { top: calc(12px + var(--logo)); }
+
+/* маркировка рекламы (ОРД): очень мелкая строка в правом нижнем углу; data-ord="on" */
+.tsb__ord { position: absolute; z-index: 3; right: 10px; bottom: 5px; max-width: calc(var(--w) - var(--photo-l) - 20px); margin: 0;
+  font-size: 8px; line-height: 10px; font-weight: 400; letter-spacing: 0; color: rgba(255, 255, 255, .78);
+  text-align: right; text-shadow: 0 0 3px rgba(0, 0, 0, .55); white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
+.tsb[data-size="343x188"] .tsb__ord { right: 8px; bottom: 4px; max-width: 220px; font-size: 7px; line-height: 9px; }
+.tsb[data-ord="on"] .tsb__logo--br { bottom: 24px; }
+.tsb[data-size="343x188"][data-ord="on"] .tsb__logo--br { bottom: 24px; }

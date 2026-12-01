@@ -346,6 +346,15 @@
           </div>
         </section>
         <section class="el">
+          <div class="el__head"><h2>Маркировка</h2><label class="tg"><input type="checkbox" data-c="showOrd"><span>Показывать маркировку</span></label></div>
+          <div class="el__body">
+            <label class="f">Рекламодатель<input type="text" data-f="advertiser" placeholder="ООО «Название» или ИП Иванов Иван Иванович"></label>
+            <label class="f">ИНН<input type="text" data-f="inn" inputmode="numeric" placeholder="10 или 12 цифр"></label>
+            <label class="f">erid<input type="text" data-f="erid" spellcheck="false" placeholder="Токен из ОРД ВК для этого креатива"></label>
+            <p class="note">Мелкой строкой в правом нижнем углу: «Реклама. Рекламодатель, ИНН. erid». Пустые поля в строку не попадают.</p>
+          </div>
+        </section>
+        <section class="el">
           <div class="el__head"><h2>Логотип</h2></div>
           <div class="seg seg--wrap" data-key="logo"><button type="button" data-v="">Без логотипа</button><button type="button" data-v="tl">↖ Сверху слева</button><button type="button" data-v="tr">↗ Сверху справа</button><button type="button" data-v="br">↘ Снизу справа</button></div>
           <div class="seg" data-key="logoTone"><button type="button" data-v="white">Белый</button><button type="button" data-v="color">Цветной</button></div>
@@ -535,7 +544,7 @@
       newVariant: { fx: .5, fy: .5, zoom: 1, tint: '#07505a' },
       sliders: [['fx', 'Фокус X', 0, 1], ['fy', 'Фокус Y', 0, 1], ['zoom', 'Зум', 1, 2.5]],
       allowFg: false,
-      vals: { title: 'Улетные Мальдивы', price: 'от 145 000 ₽', details: '4 острова|8 дней|все включено*', showDetails: true, btn: 'Смотреть тур', note: '*кроме авиаперелёта', showNote: true, href: 'https://youtravel.me/', imgBase: 'img/', hoverPreview: false, titleScale: 1 },
+      vals: { title: 'Улетные Мальдивы', price: 'от 145 000 ₽', details: '4 острова|8 дней|все включено*', showDetails: true, btn: 'Смотреть тур', note: '*кроме авиаперелёта', showNote: true, advertiser: '', inn: '', erid: '', showOrd: true, href: 'https://youtravel.me/', imgBase: 'img/', hoverPreview: false, titleScale: 1 },
       state: { logo: '', logoTone: 'white' },
       swatches: DS_COLORS,
       colorItems: function (T, el) {
@@ -551,7 +560,9 @@
         var style = '--ar:' + r3(va.ar) + ';--fx:' + r3(e.fx) + ';--fy:' + r3(e.fy) + ';--zoom:' + r3(e.zoom) + ';--tint:' + (normHex(va.tint) || '#07505a') + (V.titleScale && V.titleScale !== 1 ? ';--ts-title-scale:' + r3(V.titleScale) : '') + colorStyle(T);
         var dot = '<i class="tsb__dot"></i>';
         var lg = T.state.logo, logo = lg ? '<img class="tsb__logo' + (lg !== 'tr' ? ' tsb__logo--' + lg : '') + '" src="' + esc(src.logo) + '" alt="YouTravel.me">' : '';
-        o.push('<a class="tsb" data-size="' + s.id + '"' + (lg ? ' data-logo="' + lg + '"' : '') + ' style="' + style + '" href="' + esc(V.href) + '">');
+        var ordParts = [V.advertiser, V.inn ? 'ИНН ' + V.inn : ''].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+        var ord = V.showOrd && (ordParts.length || String(V.erid || '').trim()) ? 'Реклама. ' + (ordParts.length ? ordParts.join(', ') + '. ' : '') + (String(V.erid || '').trim() ? 'erid:\u00a0' + String(V.erid).trim() : '') : '';
+        o.push('<a class="tsb" data-size="' + s.id + '"' + (lg ? ' data-logo="' + lg + '"' : '') + (ord ? ' data-ord="on"' : '') + ' style="' + style + '" href="' + esc(V.href) + '">');
         o.push(i + '<div class="tsb__photo"><div class="tsb__layer"><img src="' + esc(src.bg) + '" alt=""></div></div>');
         o.push(i + '<div class="tsb__tint"></div>');
         o.push(i + '<div class="tsb__content">');
@@ -568,6 +579,7 @@
         if (V.showNote) o.push(i + i + '<p class="tsb__note">' + esc(typo(V.note)) + '</p>');
         o.push(i + '</div>');
         o.push(i + '<div class="tsb__tr">' + (lg === 'tr' ? logo : '') + '<span class="tsb__mark">Реклама</span></div>');
+        if (ord) o.push(i + '<p class="tsb__ord">' + esc(ord.trim()) + '</p>');
         if (lg && lg !== 'tr') o.push(i + logo);
         o.push('</a>');
         return o.join('\n');
@@ -586,7 +598,7 @@
           g.addColorStop(0, rgba(1)); g.addColorStop(.63462, rgba(1)); g.addColorStop(1, rgba(0));
         }
         ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
-        ['.tsb__offer', '.tsb__chip', '.tsb__btn', '.tsb__note', '.tsb__mark'].forEach(function (q) { api.drawEl(el.querySelector(q)); });
+        ['.tsb__offer', '.tsb__chip', '.tsb__btn', '.tsb__note', '.tsb__mark', '.tsb__ord'].forEach(function (q) { api.drawEl(el.querySelector(q)); });
         api.img('.tsb__logo');
       },
       varExtra: true,
