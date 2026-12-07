@@ -567,7 +567,8 @@
         o.push(i + '<div class="tsb__tint"></div>');
         o.push(i + '<div class="tsb__content">');
         o.push(i + i + '<div class="tsb__main">');
-        o.push(i + i + i + '<div class="tsb__offer"><span class="tsb__title">' + esc(typo(V.title)) + '</span>' + dot + '<span class="tsb__price">' + esc(typo(V.price)) + '</span></div>');
+        var price = String(V.price || '').trim();
+        o.push(i + i + i + '<div class="tsb__offer"><span class="tsb__title">' + esc(typo(V.title)) + '</span>' + (price ? dot + '<span class="tsb__price">' + esc(typo(price)) + '</span>' : '') + '</div>');
         o.push(i + i + i + '<div class="tsb__row">');
         if (V.showDetails) {
           var items = V.details.split('|').map(function (x) { return x.trim(); }).filter(Boolean);
