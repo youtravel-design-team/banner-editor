@@ -177,6 +177,7 @@
   .tabs [role=tab][aria-selected=true] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .tpanel[hidden], [data-only][hidden], .layout[hidden] { display: none !important; }
   .rule { padding: 10px 12px; background: var(--acc-soft); border-radius: 10px; color: var(--ink); margin: 14px 0 0; }
+  .var__auto { justify-self: start; }
   .var__tint { width: 14px; height: 36px; border-radius: 4px; flex: none; border: 1px solid var(--line); }
   .frame > a { transform-origin: 0 0; position: absolute; left: 0; top: 0; }
 
@@ -402,6 +403,7 @@
     trash: '<path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/>',
     layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     zoomIn: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M11 8v6"/><path d="M8 11h6"/>',
+    palette: '<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.6 3.2A1.7 1.7 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="6.5" r="1"/><circle cx="15.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/>',
     zoomOut: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M8 11h6"/>'
   };
   function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; }
@@ -777,7 +779,7 @@
         '<input class="var__name" type="text" aria-label="Название варианта" value="' + esc(va.name) + '">' +
         '<button class="btn btn--sm" type="button" data-act="hide">' + ic(va.hidden ? 'eye' : 'eyeOff') + (va.hidden ? 'Показать' : 'Скрыть') + '</button></div>' +
         '<details' + ((openVars[t.id + ':' + va.id] != null ? openVars[t.id + ':' + va.id] : t.varExtra && t.variants.length === 1) ? ' open' : '') + '><summary>' + (t.varExtra ? 'Цвет фона и кадр' : 'Кадр и затемнение') + (overN ? ' · правок по размерам: ' + overN : '') + '</summary><div class="var__body">' +
-        '<div class="var__tintbox"></div>' +
+        (t.varExtra ? '<div class="var__tintbox"></div><button class="btn btn--sm var__auto" type="button" data-act="autotint" title="Цвет фона под главный оттенок фото, с читаемым белым текстом">' + ic('palette') + 'Подобрать по фото</button>' : '<div class="var__tintbox"></div>') +
         t.sliders.map(function (s) { return slider(s[0], s[1], va[s[0]] != null ? va[s[0]] : 0, s[2], s[3]); }).join('') +
         '<div class="var__btns">' +
         (t.allowFg ? (va.fgFile ? '<button class="btn btn--sm" type="button" data-act="fgdel">' + ic('layers') + 'Убрать передний план</button>' : '<button class="btn btn--sm" type="button" data-act="fg">' + ic('layers') + 'Передний план (PNG)</button>') : '') +
@@ -800,6 +802,7 @@
         if (act === 'fg') { fgTarget = va; v('uploadFg').value = ''; v('uploadFg').click(); return; }
         if (act === 'fgdel') { va.fgFile = null; if (!va.builtin) delBlob(va.id + ':fg'); }
         if (act === 'overdel') va.over = {};
+        if (act === 'autotint') { b.disabled = true; autoTint(urls[va.id].bg).then(function (h) { if (h) { va.tint = h; toast('Цвет фона подобран по фото: ' + h.toUpperCase()); } renderVars(); scheduleStage(); }); return; }
         if (act === 'del') { t.variants.splice(idx, 1); if (!va.builtin) { delBlob(va.id + ':bg'); delBlob(va.id + ':fg'); } }
         renderAll();
       });
@@ -949,6 +952,53 @@
   }
 
   /* ================= загрузка фото ================= */
+  /* ================= автоподбор цвета фона TopSort =================
+     Главный оттенок фото (левый край весит больше: он уходит в градиент под текстом),
+     серые, почти белые и почти чёрные пиксели почти не учитываются.
+     Затем цвет затемняется до контраста с белым текстом не ниже 4,8:1. */
+  function rgbHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0;
+    if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360; }
+    return [h, s, l];
+  }
+  function hslHex(h, s, l) {
+    var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = l - c / 2, rgb;
+    rgb = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
+    return '#' + rgb.map(function (v) { return ('0' + Math.round((v + m) * 255).toString(16)).slice(-2); }).join('');
+  }
+  function lum(hex) { return hexRgb(hex).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }).reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function autoTint(url) {
+    return new Promise(function (res) {
+      var im = new Image();
+      im.onerror = function () { res(null); };
+      im.onload = function () {
+        try {
+          var W = 64, H = Math.max(8, Math.round(64 * im.naturalHeight / im.naturalWidth));
+          var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+          var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, W, H);
+          var px = cx.getImageData(0, 0, W, H).data, bins = new Float64Array(36), sx = new Float64Array(36), sy = new Float64Array(36), ss = new Float64Array(36), tot = 0, gl = 0;
+          for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var i = (y * W + x) * 4, c = rgbHsl(px[i], px[i + 1], px[i + 2]), pos = 1 + 2 * (1 - x / (W - 1));
+            var w = pos * (c[1] < 0.12 || c[2] < 0.08 || c[2] > 0.92 ? 0.1 : c[1]);
+            var k = Math.floor(c[0] / 10) % 36, a = c[0] * Math.PI / 180;
+            bins[k] += w; sx[k] += Math.cos(a) * w; sy[k] += Math.sin(a) * w; ss[k] += c[1] * w; tot += w; gl += c[2] * pos;
+          }
+          var best = 0, bw = -1;
+          for (var k2 = 0; k2 < 36; k2++) { var sum = bins[k2] + 0.5 * (bins[(k2 + 35) % 36] + bins[(k2 + 1) % 36]); if (sum > bw) { bw = sum; best = k2; } }
+          var X = 0, Yv = 0, S = 0, Wt = 0;
+          [best - 1, best, best + 1].forEach(function (k3) { k3 = (k3 + 36) % 36; X += sx[k3]; Yv += sy[k3]; S += ss[k3]; Wt += bins[k3]; });
+          var hue = (Math.atan2(Yv, X) * 180 / Math.PI + 360) % 360, sat = Wt ? S / Wt : 0;
+          sat = Wt / (tot || 1) < 0.08 ? 0.12 : Math.min(0.62, Math.max(0.28, sat)); // почти серое фото — спокойный приглушённый тон
+          var hex = null;
+          for (var L = 0.5; L >= 0.08; L -= 0.01) { var hx = hslHex(hue, sat, L); if ((1.05) / (lum(hx) + 0.05) >= 4.8) { hex = hx; break; } }
+          res(hex || hslHex(hue, sat, 0.2));
+        } catch (e) { res(null); }
+      };
+      im.src = url;
+    });
+  }
+
   function loadImage(file) {
     return new Promise(function (res, rej) {
       var im = new Image();
@@ -976,7 +1026,9 @@
         await putBlob(id + ':bg', r.blob);
         urls[id] = { bg: URL.createObjectURL(r.blob) };
         if (t.id === 'topsort' && r.w <= r.h) vertical++;
-        t.variants.push(Object.assign({ id: id, name: base.slice(0, 40), file: slug(base) + r.ext, fgFile: null, ar: r.w / r.h, hidden: false, over: {} }, clone(t.newVariant)));
+        var nv = Object.assign({ id: id, name: base.slice(0, 40), file: slug(base) + r.ext, fgFile: null, ar: r.w / r.h, hidden: false, over: {} }, clone(t.newVariant));
+        if (t.varExtra) { var auto = await autoTint(urls[id].bg); if (auto) nv.tint = auto; }
+        t.variants.push(nv);
       } catch (e) { toast(e.message || 'Не получилось загрузить фото'); }
     }
     renderAll();
