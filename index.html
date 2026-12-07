@@ -763,6 +763,8 @@
   function slider(name, label, val, min, max) {
     return '<label class="slider"><span>' + label + '</span><input type="range" name="' + name + '" min="' + min + '" max="' + max + '" step="0.01" value="' + val + '"><output>' + (+val).toFixed(2) + '</output></label>';
   }
+  // раскрытые блоки вариантов остаются раскрытыми после любых настроек и перерисовок
+  var openVars = {};
   function renderVars() {
     var t = T(), box = v('vars'); box.innerHTML = '';
     t.variants.forEach(function (va, idx) {
@@ -774,7 +776,7 @@
         (t.varExtra ? '<span class="var__tint" style="background:' + (normHex(va.tint) || '#07505a') + '" title="Цвет фона"></span>' : '') +
         '<input class="var__name" type="text" aria-label="Название варианта" value="' + esc(va.name) + '">' +
         '<button class="btn btn--sm" type="button" data-act="hide">' + ic(va.hidden ? 'eye' : 'eyeOff') + (va.hidden ? 'Показать' : 'Скрыть') + '</button></div>' +
-        '<details' + (t.varExtra && t.variants.length === 1 ? ' open' : '') + '><summary>' + (t.varExtra ? 'Цвет фона и кадр' : 'Кадр и затемнение') + (overN ? ' · правок по размерам: ' + overN : '') + '</summary><div class="var__body">' +
+        '<details' + ((openVars[t.id + ':' + va.id] != null ? openVars[t.id + ':' + va.id] : t.varExtra && t.variants.length === 1) ? ' open' : '') + '><summary>' + (t.varExtra ? 'Цвет фона и кадр' : 'Кадр и затемнение') + (overN ? ' · правок по размерам: ' + overN : '') + '</summary><div class="var__body">' +
         '<div class="var__tintbox"></div>' +
         t.sliders.map(function (s) { return slider(s[0], s[1], va[s[0]] != null ? va[s[0]] : 0, s[2], s[3]); }).join('') +
         '<div class="var__btns">' +
@@ -786,6 +788,7 @@
         el.querySelector('.var__tintbox').appendChild(colorRow({ label: 'Цвет фона', value: normHex(va.tint) || '#07505a', tpl: '#07505a', swatches: TINTS, noReset: true,
           onSet: function (h, full) { va.tint = h || '#07505a'; el.querySelector('.var__tint').style.background = va.tint; if (full) renderVars(); scheduleStage(); } }));
       }
+      el.querySelector('details').addEventListener('toggle', function (e) { openVars[t.id + ':' + va.id] = e.currentTarget.open; });
       el.querySelector('.var__name').addEventListener('input', function (e) { va.name = e.target.value; scheduleStage(); });
       el.querySelectorAll('input[type=range]').forEach(function (inp) {
         inp.addEventListener('input', function () { va[inp.name] = +inp.value; inp.nextElementSibling.textContent = (+inp.value).toFixed(2); scheduleStage(); });
