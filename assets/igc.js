@@ -223,21 +223,30 @@
       '<label class="igc-thumb igc-thumb--add" title="Загрузить фото">' + ic('upload') + '<input class="vh" type="file" accept="image/*" data-up="' + i + '"></label></div>' +
       slider('ph:' + i + ':fx', 'Фокус X', p.fx, 0, 1, .01, pct) + slider('ph:' + i + ':fy', 'Фокус Y', p.fy, 0, 1, .01, pct) + slider('ph:' + i + ':zoom', 'Зум', p.zoom, 1, 2.5, .01, pct) + (TYPES[s.type].bgPhoto ? slider('ph:' + i + ':dim', 'Затемнение', p.dim || 0, 0, .6, .01, pct) : '') + '</div>';
   }
+  /* схемы раскладок для выбора слайда (64×80, пропорция 4:5) */
+  var PHI = '<path class="sk-ic" d="M-4 3l3-4 2 2.5 1.5-1.5 2.5 3z"/><circle class="sk-ic" cx="2.5" cy="-3" r="1.2"/>';
+  function skPol(x, y, w, h, r) { return '<g transform="rotate(' + r + ' ' + (x + w / 2) + ' ' + (y + h / 2) + ')"><rect class="sk-pap" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1"/><rect class="sk-ph" x="' + (x + 2.5) + '" y="' + (y + 2.5) + '" width="' + (w - 5) + '" height="' + (h - 8) + '"/><g transform="translate(' + (x + w / 2) + ' ' + (y + 2.5 + (h - 8) / 2) + ')">' + PHI + '</g></g>'; }
+  function skSvg(inner, bg) { return '<svg class="igc-sk" viewBox="0 0 64 80" aria-hidden="true">' + (bg ? '<rect class="sk-ph" width="64" height="80" rx="3"/><g transform="translate(32 26)">' + PHI + '</g>' : '<rect class="sk-bg" width="64" height="80" rx="3"/>') + inner + '</svg>'; }
+  var LAYS = {
+    coverA: skSvg('<ellipse class="sk-inv" cx="48" cy="12" rx="10" ry="6"/><rect class="sk-inv" x="6" y="52" width="48" height="13" rx="2"/>', true),
+    coverB: skSvg('<rect class="sk-inv" x="6" y="46" width="36" height="7" rx="1.5"/><rect class="sk-inv" x="6" y="57" width="28" height="3" rx="1"/><rect class="sk-inv2" x="6" y="63" width="44" height="2" rx="1"/><rect class="sk-inv2" x="6" y="67" width="36" height="2" rx="1"/>', true),
+    cardC: skSvg(skPol(5, 7, 26, 28, -6) + skPol(32, 9, 26, 28, 5) + '<rect class="sk-tx" x="6" y="48" width="34" height="7" rx="1.5"/><rect class="sk-tx2" x="6" y="59" width="44" height="2" rx="1"/><rect class="sk-tx2" x="6" y="63" width="36" height="2" rx="1"/>'),
+    cardD: skSvg('<rect class="sk-tx" x="6" y="7" width="34" height="7" rx="1.5"/><rect class="sk-tx2" x="6" y="18" width="44" height="2" rx="1"/><rect class="sk-tx2" x="6" y="22" width="36" height="2" rx="1"/>' + skPol(11, 31, 44, 42, 3))
+  };
+  var LAY_NAMES = { coverA: 'Обложка с заголовком', coverB: 'Обложка с текстом', cardC: 'Карточка 2 фото', cardD: 'Карточка 1 фото' };
+
   function renderPanel() {
     var P = v('cpanel'), s = cur(), h = [];
     if (s) {
       var g0 = groupOf(st.sel), n0 = g0.idx.indexOf(st.sel) + 1;
-      h.push('<div class="igc-selbar" role="status"><span class="igc-selbar__n">' + String(n0).padStart(2, '0') + '</span><span class="igc-selbar__t"><b>' + TYPES[s.type].name + '</b><span>Карусель ' + g0.n + ' · слайд ' + n0 + ' из ' + g0.idx.length + '</span></span></div>');
+      h.push('<div class="igc-selbar" role="status"><span class="igc-selbar__n">' + n0 + '</span><span class="igc-selbar__t"><b>' + TYPES[s.type].name + '</b><span><em class="igc-acc">Карусель ' + g0.n + '</em> · слайд ' + n0 + ' из ' + g0.idx.length + '</span></span></div>');
     }
-    h.push('<h2>Слайды</h2><div class="igc-add">' + Object.keys(TYPES).map(function (k) { return '<button class="btn btn--sm" type="button" data-add="' + k + '">+ ' + TYPES[k].short + '</button>'; }).join('') + '</div>');
+    h.push('<h2>Слайды</h2><div class="igc-lays">' + Object.keys(TYPES).map(function (k) { return '<button class="igc-lay" type="button" data-add="' + k + '" title="Добавить: ' + esc(TYPES[k].name) + '">' + LAYS[k] + '<span>' + LAY_NAMES[k] + '</span><i aria-hidden="true">+</i></button>'; }).join('') + '</div>');
     h.push('<p class="note">Новая обложка начинает новую карусель. Карточка добавляется в конец карусели выбранного слайда. Нажмите на слайд справа, чтобы его редактировать.</p>');
-    h.push('<h2>Тема</h2>' + seg('data-theme', Object.keys(THEMES).map(function (k) { return [k, THEMES[k].name]; }), st.theme));
-    h.push('<div class="colors">' + colorRows() + '</div>');
-    h.push('<div class="row" style="margin-top:10px"><input type="checkbox" id="igc-grain" data-g="grain"' + (st.grain ? ' checked' : '') + '><label for="igc-grain">Зерно поверх слайда, как в макете</label></div>');
     if (s) {
       var T = TYPES[s.type];
-      h.push('<h2>Настройки слайда</h2>');
-      h.push('<section class="el" style="margin-top:0;border-top:0;padding-top:0"><div class="el__head"><h2>Фото</h2></div>');
+      h.push('<div class="bv slidecard" data-open="true"><div class="bv__body">');
+      h.push('<section class="el"><div class="el__head"><h2>Фото</h2></div>');
       s.photos.forEach(function (p, i) { h.push(photoPicker(s, i)); });
       h.push('<p class="note">Только бесплатные фото: свои генерации, Unsplash, Pexels. Фото хранятся в этом браузере.</p></section>');
       h.push('<section class="el"><div class="el__head"><h2>Заголовок</h2></div><label class="f">Текст · «|» — перенос строки<input type="text" data-t="title" value="' + esc(s.title).replace(/&nbsp;/g, ' ') + '"></label>' +
@@ -249,7 +258,7 @@
           (s.type !== 'cardD' ? '<label class="tg"><input type="checkbox" data-b="showArrow"' + (s.showArrow ? ' checked' : '') + '><span>Линия со стрелкой</span></label>' : '') +
           '<label class="tg"><input type="checkbox" data-b="showTri"' + (s.showTri ? ' checked' : '') + '><span>Треугольник «листай»</span></label></section>');
       } else {
-        h.push('<section class="el"><div class="el__head"><h2>Логотип</h2><label class="tg"><input type="checkbox" data-b="logo"' + (s.logo ? ' checked' : '') + '><span>Показать</span></label></div><p class="note">Белый логотип из DS 3.0, не перекрашивается.</p></section>');
+        h.push('<section class="el"><div class="el__head"><h2>Логотип</h2><label class="tg"><input type="checkbox" data-b="logo"' + (s.logo ? ' checked' : '') + '><span>Показать</span></label></div></section>');
         h.push('<section class="el" data-off="' + !s.cloud.on + '"><div class="el__head"><h2>Облачко</h2><label class="tg"><input type="checkbox" data-b="cloud.on"' + (s.cloud.on ? ' checked' : '') + '><span>Показать</span></label></div><div class="el__body"><label class="f">Текст<input type="text" data-t="cloud.text" value="' + esc(s.cloud.text).replace(/&nbsp;/g, ' ') + '"></label></div></section>');
       }
       h.push('<section class="el"><div class="el__head"><h2>Стикеры</h2></div><div class="igc-thumbs">' +
@@ -261,9 +270,21 @@
         h.push('<div class="igc-stk"><div class="el__head"><span class="cg__t" style="margin:0">' + nm + '</span><button class="btn btn--sm btn--icon" type="button" data-delstk="' + j + '" aria-label="Удалить стикер" title="Удалить">' + ic('trash') + '</button></div>' +
           slider('stk:' + j + ':w', 'Размер', k.w, 40, 700, 1, px) + slider('stk:' + j + ':r', 'Поворот', k.r, -180, 180, 1, deg) + '</div>');
       });
-      h.push('<p class="note">Стикер встаёт как в макете — у края слайда. Его можно перетащить мышью; свой PNG с прозрачностью — кнопкой со стрелкой.</p></section>');
+      h.push('<p class="note">Стикер можно перетащить мышью. Свой PNG с прозрачным фоном — кнопкой со стрелкой.</p></section>');
+      h.push('</div></div>');
     }
+    var g = [];
+    var gOpen = false; try { gOpen = !!(JSON.parse(localStorage.getItem('ytb-gcard') || '{}') || {}).carousel; } catch (e) {}
+    g.push('<details class="gcard" data-gk="carousel"' + (gOpen ? ' open' : '') + '><summary class="gcard__head"><span class="gcard__t"><span class="pg__cap">Общие настройки</span><span class="gcard__sub">Тема, цвета, зерно</span></span><svg class="bv__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="gcard__body">');
+    g.push('<section class="el"><div class="el__head"><h2>Тема</h2></div>' + seg('data-theme', Object.keys(THEMES).map(function (k) { return [k, THEMES[k].name]; }), st.theme));
+    g.push('<div class="colors">' + colorRows() + '</div>');
+    g.push('<div class="row" style="margin-top:10px"><input type="checkbox" id="igc-grain" data-g="grain"' + (st.grain ? ' checked' : '') + '><label for="igc-grain">Зерно поверх слайда</label></div></section></div></details>');
+    h.push('<div class="pg-sep" style="margin-top:20px"></div>');
+    h.push(g.join(''));
+    h.push('<div style="height:4px"></div>');
     P.innerHTML = h.join('');
+    var gc = s ? groupOf(st.sel).n : -1;
+    document.querySelectorAll('#cstage .igc-group').forEach(function (g) { g.dataset.cur = String(+g.dataset.g === gc); });
   }
 
   /* ---------- сцена ---------- */
@@ -293,8 +314,13 @@
       '<button class="btn btn--sm btn--icon" type="button" data-del aria-label="Удалить слайд" title="Удалить слайд">' + ic('trash') + '</button>' +
       '<button class="btn btn--sm" type="button" data-png title="Скачать PNG в двойном размере 2160×2680">' + ic('download') + 'PNG ×2</button></div></div>';
   }
+  // масштаб превью: выбранный S/M/L, но не шире доступного места (на телефоне слайд уменьшается)
+  function zoomFit() { var a = (v('cstage').clientWidth || 9999) - 34; return Math.min(st.zoom, Math.max(.12, a / W)); }
+  var lastCW = 0;
+  addEventListener('resize', function () { var c = v('cstage'); if (!c.offsetParent) return; if (Math.abs(c.clientWidth - lastCW) > 8) renderStage(); });
   function renderStage() {
-    var S = v('cstage'), sc = st.zoom, h = [], G = groups();
+    lastCW = v('cstage').clientWidth;
+    var S = v('cstage'), sc = zoomFit(), h = [], G = groups();
     h.push('<section class="card igc-bar"><div class="card__head" style="margin:0"><h3>' + (G.length > 1 ? 'Карусели · ' + G.length : 'Карусель') + '<span>1080×1340 · превью ' + Math.round(sc * 100) + '%</span></h3>' +
       '<div class="hbtns">' + seg('data-zoom', [['0.22', 'S'], ['0.3', 'M'], ['0.42', 'L']], String(st.zoom)) +
       (G.length > 1 ? '<button class="btn btn--sm" type="button" data-zipall>' + ic('download') + 'ZIP: все карусели PNG ×2</button>' : '') +
@@ -302,7 +328,7 @@
     if (!st.slides.length) h.push('<section class="card empty">Добавьте обложку — с неё начнётся карусель.</section>');
     G.forEach(function (g) {
       var first = st.slides[g.idx[0]], last = g.idx[g.idx.length - 1];
-      h.push('<section class="card igc-group" data-g="' + g.n + '"><div class="card__head"><h3>Карусель ' + g.n + '<span>' + g.idx.length + ' ' + plural(g.idx.length) + (isCover(first) ? '' : ' · без обложки') + '</span></h3>' +
+      h.push('<section class="card igc-group" data-g="' + g.n + '" data-cur="' + (g.idx.indexOf(st.sel) > -1) + '"><div class="card__head"><h3>Карусель ' + g.n + '<span>' + g.idx.length + ' ' + plural(g.idx.length) + (isCover(first) ? '' : ' · без обложки') + '</span></h3>' +
         '<button class="btn btn--sm btn--acc" type="button" data-zipg="' + g.n + '">' + ic('download') + 'ZIP: карусель ' + g.n + ' PNG ×2</button></div><div class="tiles igc-tiles">');
       g.idx.forEach(function (i, k) { h.push(tileHTML(st.slides[i], i, k + 1, sc)); });
       h.push('<div class="igc-more" style="width:' + Math.round(W * sc) + 'px;height:' + Math.round(H * sc) + 'px"><span>Добавить карточку</span>' +
@@ -321,7 +347,7 @@
 
   /* перетаскивание: фото — кадр, стикер и облачко — положение */
   function bindFrame(frame, idx) {
-    var drag = null, sc = st.zoom;
+    var drag = null, sc = zoomFit();
     frame.addEventListener('dragstart', function (e) { e.preventDefault(); });
     frame.addEventListener('pointerdown', function (ev) {
       if (ev.button !== 0) return;

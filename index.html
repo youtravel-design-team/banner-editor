@@ -171,13 +171,104 @@
   @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .panel { position: static; max-height: none; } }
 
   /* вкладки шаблонов */
-  .head__l { display: grid; gap: 10px; min-width: 0; }
+  .head__l { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
   .tabs { display: inline-flex; flex-wrap: wrap; gap: 3px; padding: 3px; background: var(--field); border-radius: 11px; width: max-content; max-width: 100%; }
   .tabs [role=tab] { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; padding: 7px 16px; border-radius: 8px; cursor: pointer; }
+  @media (max-width: 420px) { .tabs [role=tab] { padding: 7px 12px; font-size: 13px; } }
   .tabs [role=tab][aria-selected=true] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .tpanel[hidden], [data-only][hidden], .layout[hidden] { display: none !important; }
   .rule { padding: 10px 12px; background: var(--acc-soft); border-radius: 10px; color: var(--ink); margin: 14px 0 0; }
   .var__auto { justify-self: start; }
+  /* TopSort: общие настройки сверху, карточки баннеров ниже */
+  #panel { display: flex; flex-direction: column; }
+  #panel .pg--common { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+  .gcard { border: 1px solid transparent; border-radius: 12px; background: var(--field); }
+  .gcard[open] { background: var(--bg); border-color: var(--line); }
+  .gcard__head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; cursor: pointer; list-style: none; border-radius: 12px; }
+  .gcard__head::-webkit-details-marker { display: none; }
+  .gcard__head:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .gcard__head .pg__cap { margin: 0; }
+  .gcard__t { display: grid; gap: 2px; min-width: 0; }
+  .gcard__sub { font-size: 12px; line-height: 1.35; color: var(--muted); font-weight: 400; }
+  .gcard__head { align-items: flex-start; } .gcard__head .bv__chev { margin-top: 2px; }
+  .gcard__head .bv__chev { margin-left: auto; }
+  .gcard[open] > .gcard__head .bv__chev { transform: rotate(180deg); }
+  .gcard__body, .gcard .tpanel { display: grid; gap: 8px; }
+  .gcard__body { padding: 0 8px 8px; }
+  .gcard .el, .slidecard .el { margin: 0; padding: 12px; border: 0; border-radius: 10px; background: var(--panel); }
+  .gcard .el__head h2, .slidecard .el__head h2 { margin: 0; font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--ink); }
+  .gcard .el > h2 { margin: 0; }
+  .igc-acc { font-style: normal; font-weight: 600; color: var(--acc); }
+  .igc-group[data-cur="true"] > .card__head h3 { color: var(--acc); }
+  .igc-lays { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .igc-lay { position: relative; display: grid; justify-items: center; gap: 6px; padding: 10px 6px 8px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--panel); color: var(--ink); font: inherit; font-size: 12px; line-height: 1.3; text-align: center; cursor: pointer; }
+  .igc-lay:hover { border-color: var(--acc); }
+  .igc-lay:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .igc-lay i { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; background: var(--acc); color: #fff;
+    display: grid; place-items: center; font-style: normal; font-weight: 600; font-size: 13px; line-height: 1; opacity: 0; transition: opacity .12s ease; }
+  .igc-lay:hover i, .igc-lay:focus-visible i { opacity: 1; }
+  .igc-sk { width: 56px; height: 70px; display: block; }
+  .igc-sk .sk-bg { fill: var(--field); stroke: var(--line); }
+  .igc-sk .sk-ph { fill: color-mix(in srgb, var(--muted) 28%, var(--field)); }
+  .igc-sk .sk-ic { fill: var(--field); }
+  .igc-sk .sk-pap { fill: var(--panel); stroke: var(--line); stroke-width: .6; }
+  .igc-sk .sk-tx { fill: var(--muted); }
+  .igc-sk .sk-tx2 { fill: color-mix(in srgb, var(--muted) 45%, transparent); }
+  .igc-sk .sk-inv { fill: #ffffff; }
+  .igc-sk .sk-inv2 { fill: rgba(255, 255, 255, .7); }
+  @media (prefers-reduced-motion: reduce) { .igc-lay i { transition: none; } }
+  .pg-sep { border-top: 1px solid var(--line); margin-top: 20px; }
+  /* Обычные баннеры: карточки фото в той же иерархии, что и в TopSort */
+  .var { border-color: transparent; background: var(--field); }
+  .var:has(details[open]) { background: var(--bg); border-color: var(--acc); }
+  .var details > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; padding: 2px 12px 10px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .var details > summary::-webkit-details-marker { display: none; }
+  .var details[open] > summary .bv__chev { transform: rotate(180deg); }
+  .var .var__body { margin: 0 8px 8px; padding: 12px; border-radius: 10px; background: var(--panel); gap: 10px; }
+  /* Карусели: общие настройки сверху, выбранный слайд — открытая карточка, группы — белые плашки */
+  .slidecard { margin-top: 12px; }
+  .slidecard .bv__body { padding: 8px; }
+  .slidecard .el { margin: 0; padding: 12px; border: 0; border-radius: 10px; background: var(--panel); }
+  .slidecard .el__head h2 { font-size: 13px; text-transform: none; letter-spacing: 0; font-weight: 600; color: var(--ink); }
+  .fold > summary { cursor: pointer; list-style: none; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold[open] .bv__chev { transform: rotate(180deg); }
+  .fold:not([open]) { gap: 0; }
+  .tip { display: inline-grid; place-items: center; width: 16px; height: 16px; margin: -2px 0 0 6px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+    background: var(--panel); color: var(--muted); font: 600 10px/1 var(--ui); font-style: normal; text-transform: none; letter-spacing: 0; vertical-align: middle; cursor: help; flex: none; }
+  .tip:hover, .tip[aria-expanded="true"] { border-color: var(--acc); color: var(--acc); }
+  .tip:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .tipbox { position: fixed; z-index: 60; max-width: 260px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: var(--bg);
+    font-size: 12px; line-height: 1.45; white-space: pre-line; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .tipbox[hidden] { display: none; }
+  .pg__cap { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .bv { border: 1px solid transparent; border-radius: 12px; background: var(--field); }
+  .bv[data-open="true"] { background: var(--bg); border-color: var(--acc); }
+  .bv__head { display: flex; align-items: center; gap: 8px; padding: 8px; min-height: 56px; cursor: pointer; border-radius: 12px; }
+  .bv__head:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .bv[data-hidden="true"] .bv__head > :not(.bv__hide) { opacity: .5; }
+  .bv__t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .bv__t .var__name { flex: none; width: 100%; }
+  .bv__acts .bv__del { margin-left: auto; }
+  .bv__grp > summary { display: flex; align-items: center; justify-content: space-between; list-style: none; }
+  .bv__grp > summary::-webkit-details-marker { display: none; }
+  details.bv__grp[open] > summary .bv__chev { transform: rotate(180deg); }
+  .bv__sub { padding: 0 4px; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bv__chev { flex: none; width: 16px; height: 16px; color: var(--muted); transition: transform .15s ease; }
+  .bv[data-open="true"] > .bv__head .bv__chev { transform: rotate(180deg); }
+  .bv__body { display: grid; gap: 8px; padding: 0 8px 8px; }
+  .bv__acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bv__grp { display: grid; gap: 10px; padding: 12px; border-radius: 10px; background: var(--panel); }
+  .bv__gh { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
+  .bv__gh h3, .bv__grp > summary { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .bv__gb { display: grid; gap: 10px; }
+  .bv__grp[data-off="true"] .bv__gb, .bv__f[data-off="true"] input[type=text] { opacity: .45; }
+  .bv__grp > summary { cursor: pointer; }
+  details.bv__grp:not([open]) { gap: 0; }
+  .bv__grp label.f { margin: 0; }
+  .tile[data-sel="true"] .frame { outline: 2px solid var(--acc); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .bv__chev { transition: none; } }
   .var__tint { width: 14px; height: 36px; border-radius: 4px; flex: none; border: 1px solid var(--line); }
   .frame > a { transform-origin: 0 0; position: absolute; left: 0; top: 0; }
 
@@ -223,6 +314,10 @@
   @media (max-width: 900px) { .igc-selbar { top: 0; border-radius: 0; } }
   #cpanel .cr { grid-template-columns: 1fr auto auto auto; grid-template-areas: "l c h s"; }
   #cpanel .cr .sw { padding: 0; }
+  #cpanel .cr .clr[data-on="false"] { display: none; }
+  #cpanel .cr > span { line-height: 1.25; font-size: 12px; }
+  #cpanel .cr .hex { width: 68px; padding: 4px 6px; }
+  #cpanel .cr { column-gap: 6px; }
   #cpanel .cr .sw label { width: 22px; height: 22px; border-radius: 6px; background: var(--c); }
 </style>
 <style>html{color-scheme:light}body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
@@ -251,20 +346,25 @@
 
   <div class="layout" id="mainLayout">
     <aside class="panel" id="panel">
-      <h2>Фото</h2>
+      <div class="pg pg--photos">
+      <h2><span id="photosH">Фото</span></h2>
       <label class="drop" id="drop" for="upload">
         <span data-icon="upload"></span>
         <strong>Добавить фото</strong>
-        <span id="dropHint">Нажмите или перетащите сюда — можно несколько. Каждое фото станет вариантом.</span>
+        <span id="dropHint">Можно несколько файлов</span>
       </label>
       <input class="vh" type="file" id="upload" accept="image/*" multiple>
       <input class="vh" type="file" id="uploadFg" accept="image/png,image/webp">
       <div class="vars" id="vars" style="margin-top:10px"></div>
-      <p class="note">Только для бесплатных фото: свои генерации, Unsplash, Pexels. Фото хранятся в этом браузере, у каждого шаблона свои.</p>
+      <p class="note">Только для бесплатных фото: свои генерации, Unsplash, Pexels. Фото хранятся в этом браузере, у каждой вкладки свои.</p>
       <div class="row" data-only="tours"><input type="checkbox" id="tours-depth" data-c="depth"><label for="tours-depth">Эффект глубины (где есть передний план)</label></div>
+      </div>
 
-      <h2>Размеры</h2>
-      <div id="sizes"></div>
+      <div class="pg pg--common">
+      <details class="gcard" id="gcard">
+      <summary class="gcard__head"><span class="gcard__t"><span class="pg__cap">Общие настройки</span><span class="gcard__sub" id="gcardSub"></span></span><svg class="bv__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <div class="gcard__body">
+      <section class="el"><div class="el__head"><h2>Размеры</h2></div><div id="sizes"></div></section>
 
       <!-- ===== Шаблон «Обычные баннеры» ===== -->
       <div class="tpanel" data-panel="tours">
@@ -303,70 +403,50 @@
           <div class="el__body">
             <label class="f">Текст<input type="text" data-f="btn"></label>
             <div class="seg" data-key="btnSize"><button type="button" data-v="">Авто</button><button type="button" data-v="s">S · 40</button><button type="button" data-v="m">M · 44</button><button type="button" data-v="l">L · 48</button></div>
-            <div class="seg" data-key="wideBtn"><button type="button" data-v="">По макету</button><button type="button" data-v="right">Справа</button><button type="button" data-v="left">Слева</button></div>
+            <div class="seg" data-key="wideBtn"><button type="button" data-v="">По умолчанию</button><button type="button" data-v="right">Справа</button><button type="button" data-v="left">Слева</button></div>
             <div class="row"><input type="checkbox" id="tours-hover" data-c="hoverPreview"><label for="tours-hover">Показать состояние hover в превью</label></div>
-            <p class="note">«Авто» — размер по пресету: M на сайте, S на 426×156. Положение меняется у горизонтальных форматов. Без кнопки весь баннер остаётся ссылкой.</p>
+            <p class="note">«Авто» подбирает размер кнопки под формат. Положение меняется только у горизонтальных форматов. Без кнопки весь баннер остаётся ссылкой.</p>
           </div>
         </section>
         <section class="el">
           <div class="el__head"><h2>Логотип</h2></div>
           <div class="seg seg--wrap" data-key="logo"><button type="button" data-v="">Без логотипа</button><button type="button" data-v="tl">↖ Сверху слева</button><button type="button" data-v="tr">↗ Сверху справа</button><button type="button" data-v="bl">↙ Снизу слева</button><button type="button" data-v="br">↘ Снизу справа</button></div>
           <div class="seg" data-key="logoTone"><button type="button" data-v="white">Белый</button><button type="button" data-v="color">Цветной</button></div>
-          <p class="note">Логотип из DS 3.0, не перекрашивается. Белый — на фото и цветном фоне, цветной — только на светлом фоне. Текст и кнопка сдвигаются, чтобы не пересекаться с логотипом.</p>
+          <p class="note">Белый — для фото и цветного фона, цветной — для светлого фона. Текст и кнопка сдвигаются, чтобы не пересекаться с логотипом.</p>
         </section>
       </div>
 
       <!-- ===== Шаблон TopSort ===== -->
       <div class="tpanel" data-panel="topsort">
-        <p class="note rule">Правила мастера TopSort: только горизонтальные фото; сетка, кнопка и маркировка «Реклама» не меняются. Цвет фона задаётся у каждого фото.</p>
+        <p class="note rule">Только горизонтальные фото. Кнопка и плашка «Реклама» не меняются.</p>
         <section class="el">
-          <div class="el__head"><h2>Оффер</h2></div>
-          <label class="f">Название<input type="text" data-f="title"></label>
-          <label class="f">Цена<input type="text" data-f="price"></label>
-          <label class="slider sz"><span>Размер названия</span><input type="range" min="0.6" max="1.6" step="0.05" data-r="titleScale" aria-label="Размер названия"><output></output></label>
-          <div class="colors" data-colors="offer"></div>
-        </section>
-        <section class="el">
-          <div class="el__head"><h2>Детали</h2><label class="tg"><input type="checkbox" data-c="showDetails"><span>Показать</span></label></div>
+          <div class="el__head"><h2>Цвета текста</h2></div>
           <div class="el__body">
-            <label class="f">Пункты · через «|»<input type="text" data-f="details"></label>
-            <div class="colors" data-colors="details"></div>
+            <div class="cg__t">Название и цена</div><div class="colors" data-colors="offer"></div>
+            <div class="cg__t">Детали</div><div class="colors" data-colors="details"></div>
+            <div class="cg__t">Сноска</div><div class="colors" data-colors="note"></div>
           </div>
         </section>
         <section class="el">
           <div class="el__head"><h2>Кнопка</h2></div>
-          <label class="f">Текст<input type="text" data-f="btn"></label>
           <div class="row"><input type="checkbox" id="ts-hover" data-c="hoverPreview"><label for="ts-hover">Показать состояние hover в превью</label></div>
-          <p class="note">Белая кнопка из DS, как в мастере. Hover — фон grey-pale #F6F7FA, нажатие — рамка primary-night.</p>
-        </section>
-        <section class="el">
-          <div class="el__head"><h2>Сноска</h2><label class="tg"><input type="checkbox" data-c="showNote"><span>Показать</span></label></div>
-          <div class="el__body">
-            <label class="f">Текст<input type="text" data-f="note"></label>
-            <div class="colors" data-colors="note"></div>
-          </div>
-        </section>
-        <section class="el">
-          <div class="el__head"><h2>Маркировка</h2><label class="tg"><input type="checkbox" data-c="showOrd"><span>Показывать маркировку</span></label></div>
-          <div class="el__body">
-            <label class="f">Рекламодатель<input type="text" data-f="advertiser" placeholder="ООО «Название» или ИП Иванов Иван Иванович"></label>
-            <label class="f">ИНН<input type="text" data-f="inn" inputmode="numeric" placeholder="10 или 12 цифр"></label>
-            <label class="f">erid<input type="text" data-f="erid" spellcheck="false" placeholder="Токен из ОРД ВК для этого креатива"></label>
-            <p class="note">Мелкой строкой в правом нижнем углу: «Рекламодатель, ИНН. erid». Пустые поля в строку не попадают.</p>
-          </div>
         </section>
         <section class="el">
           <div class="el__head"><h2>Логотип</h2></div>
           <div class="seg seg--wrap" data-key="logo"><button type="button" data-v="">Без логотипа</button><button type="button" data-v="tl">↖ Сверху слева</button><button type="button" data-v="tr">↗ Сверху справа</button><button type="button" data-v="br">↘ Снизу справа</button></div>
           <div class="seg" data-key="logoTone"><button type="button" data-v="white">Белый</button><button type="button" data-v="color">Цветной</button></div>
-          <p class="note">Логотип из DS 3.0, не перекрашивается. Белый — на фото и цветном фоне, цветной — только на светлом фоне. Справа сверху логотип встаёт рядом с маркировкой «Реклама».</p>
+          <p class="note">Белый — для фото и цветного фона, цветной — для светлого фона. Справа сверху логотип встаёт рядом с маркировкой «Реклама».</p>
         </section>
       </div>
-      <p class="note">Цвета: HEX можно ввести вручную; серым — цвет шаблона. Точки — готовая палитра, радужный квадрат — любой цвет, «сброс» — вернуть шаблон.</p>
+      <p class="note" data-tipto="colors">Цвета: HEX можно ввести вручную; серым — цвет по умолчанию. Точки — готовая палитра, радужный квадрат — любой цвет, «сброс» — вернуть цвет по умолчанию.</p>
 
-      <h2>Ссылка и код</h2>
-      <label class="f">Ссылка<input type="text" data-f="href"></label>
+      <section class="el"><div class="el__head"><h2>Ссылка и код</h2></div>
+      <label class="f" data-only="tours">Ссылка<input type="text" data-f="href"></label>
       <label class="f">Адрес папки с картинками · для кода<input type="text" data-f="imgBase" placeholder="https://cdn.youtravel.me/banners/"></label>
+      </section>
+      </div>
+      </details>
+      </div>
     </aside>
 
     <main class="stage" id="stage"></main>
@@ -404,6 +484,7 @@
     layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
     zoomIn: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M11 8v6"/><path d="M8 11h6"/>',
     palette: '<path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.6 3.2A1.7 1.7 0 0 1 12 22z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="10.5" cy="6.5" r="1"/><circle cx="15.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
     zoomOut: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/><path d="M8 11h6"/>'
   };
   function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; }
@@ -534,7 +615,7 @@
 
     topsort: {
       id: 'topsort', name: 'TopSort', key: 'ytb-editor-topsort-v1', css: 'assets/tsb.css', prefix: 'topsort',
-      lead: 'Баннеры TopSort по мастер-шаблону: десктоп 1176×147 и мобильная версия 343×188. Меняются фото, цвет фона под текстом и тексты; сетка и кнопка — как в мастере.',
+      lead: 'Десктоп 1176×147 и мобильная версия 343×188. У каждого баннера свои фото, тексты, маркировка и цвет фона.',
       sizes: [
         { id: '1176x147', g: 'desk' },
         { id: '343x188', g: 'mob' }
@@ -546,7 +627,7 @@
       newVariant: { fx: .5, fy: .5, zoom: 1, tint: '#07505a' },
       sliders: [['fx', 'Фокус X', 0, 1], ['fy', 'Фокус Y', 0, 1], ['zoom', 'Зум', 1, 2.5]],
       allowFg: false,
-      vals: { title: 'Улетные Мальдивы', price: 'от 145 000 ₽', details: '4 острова|8 дней|все включено*', showDetails: true, btn: 'Смотреть тур', note: '*кроме авиаперелёта', showNote: true, advertiser: '', inn: '', erid: '', showOrd: true, href: 'https://youtravel.me/', imgBase: 'img/', hoverPreview: false, titleScale: 1 },
+      vals: { title: 'Улетные Мальдивы', price: 'от 145 000 ₽', details: '4 острова|8 дней|все включено*', showDetails: true, btn: 'Смотреть тур', note: '*кроме авиаперелёта', showNote: true, advertiser: '', inn: '', erid: '', showOrd: true, ordOpacity: 0.78, href: 'https://youtravel.me/', imgBase: 'img/', hoverPreview: false, titleScale: 1 },
       state: { logo: '', logoTone: 'white' },
       swatches: DS_COLORS,
       colorItems: function (T, el) {
@@ -558,8 +639,8 @@
       tplColor: function (T, key) { return ({ 'ink': '#fefefe', 'chip-bg': null, 'chip-color': '#fefefe', 'note': '#d5dae5' })[key]; },
       colorVar: function (k) { return '--ts-' + k; },
       markup: function (T, s, va, src, e) {
-        var V = T.vals, i = '  ', o = [];
-        var style = '--ar:' + r3(va.ar) + ';--fx:' + r3(e.fx) + ';--fy:' + r3(e.fy) + ';--zoom:' + r3(e.zoom) + ';--tint:' + (normHex(va.tint) || '#07505a') + (V.titleScale && V.titleScale !== 1 ? ';--ts-title-scale:' + r3(V.titleScale) : '') + colorStyle(T);
+        var V = Object.assign({}, T.vals, va.v || {}), i = '  ', o = [];
+        var style = '--ar:' + r3(va.ar) + ';--fx:' + r3(e.fx) + ';--fy:' + r3(e.fy) + ';--zoom:' + r3(e.zoom) + ';--tint:' + (normHex(va.tint) || '#07505a') + (V.titleScale && V.titleScale !== 1 ? ';--ts-title-scale:' + r3(V.titleScale) : '') + (V.ordOpacity != null && V.ordOpacity !== 0.78 ? ';--ts-ord-a:' + r3(V.ordOpacity) : '') + colorStyle(T);
         var dot = '<i class="tsb__dot"></i>';
         var lg = T.state.logo, logo = lg ? '<img class="tsb__logo' + (lg !== 'tr' ? ' tsb__logo--' + lg : '') + '" src="' + esc(src.logo) + '" alt="YouTravel.me">' : '';
         var ordParts = [V.advertiser, V.inn ? 'ИНН ' + V.inn : ''].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
@@ -605,8 +686,9 @@
         api.img('.tsb__logo');
       },
       varExtra: true,
+      perVar: ['title', 'price', 'titleScale', 'details', 'showDetails', 'btn', 'note', 'showNote', 'href', 'advertiser', 'inn', 'erid', 'showOrd', 'ordOpacity'],
       emptyArt: '<i style="width:150px;height:19px"></i><i style="width:44px;height:24px"></i>',
-      emptyText: 'Каждое фото станет вариантом в обоих размерах. Только горизонтальные фото — так требует мастер TopSort. Цвет фона под текстом подбирается у каждого фото.'
+      emptyText: 'Каждое фото станет вариантом в обоих размерах. Нужны горизонтальные фото. Цвет фона под текстом подбирается у каждого фото.'
     }
   };
   var ORDER = ['tours', 'topsort'];
@@ -623,6 +705,14 @@
   });
   var cur = 'tours';
   function T() { return TEMPLATES[cur]; }
+  /* TopSort: тексты и маркировка у каждого баннера свои (va.v) */
+  function pickV(t, src) { var o = {}; t.perVar.forEach(function (k) { o[k] = src && src[k] != null ? src[k] : t.vals[k]; }); return o; }
+  function ensureV(t) {
+    if (!t.perVar) return;
+    t.variants.forEach(function (va) { if (!va.v) va.v = pickV(t, t.vals); });
+    if (t.activeId === undefined || (t.activeId !== null && !t.variants.some(function (x) { return x.id === t.activeId; }))) t.activeId = null;
+  }
+  function activeVa(t) { return t.variants.find(function (x) { return x.id === t.activeId; }) || null; }
   function colorStyle(t) { var s = ''; Object.keys(t.colors).forEach(function (k) { if (normHex(t.colors[k])) s += ';' + t.colorVar(k) + ':' + t.colors[k]; }); return s; }
 
   /* ================= хранилище ================= */
@@ -669,7 +759,7 @@
         var x = d.variants[i];
         if (x.builtin) {
           var b = clone(t.builtin);
-          ['name', 'fx', 'fy', 'zoom', 'dim', 'tint', 'hidden'].forEach(function (k) { if (x[k] !== undefined) b[k] = x[k]; });
+          ['name', 'fx', 'fy', 'zoom', 'dim', 'tint', 'hidden', 'v'].forEach(function (k) { if (x[k] !== undefined) b[k] = x[k]; });
           b.over = x.over || {};
           list.push(b); continue;
         }
@@ -681,6 +771,7 @@
       }
       t.variants = list;
     }
+    ensureV(t);
   }
 
   /* ================= панель: поля ================= */
@@ -737,7 +828,7 @@
       o.swatches.map(function (c) { return '<button type="button" style="--c:' + c[0] + '" data-c="' + c[0] + '" title="' + esc(c[1]) + ' ' + c[0] + '" aria-label="' + o.label + ': ' + esc(c[1]) + '" aria-pressed="' + (cur.toLowerCase() === c[0]) + '"></button>'; }).join('') +
       '<label title="Любой цвет" data-on="' + !!custom + '" style="--c:' + (custom ? cur : '#ffffff') + '"><input type="color" aria-label="' + o.label + ': любой цвет" value="' + (cur || o.tpl || '#ffffff') + '"></label></div>' +
       '<input class="hex" type="text" maxlength="7" spellcheck="false" aria-label="' + o.label + ', HEX" data-tpl="' + !cur + '" placeholder="авто" value="' + (cur || o.tpl || '').toUpperCase() + '">' +
-      (o.noReset ? '<span></span>' : '<button class="clr" type="button" data-on="' + !!cur + '" title="Вернуть цвет шаблона">сброс</button>');
+      (o.noReset ? '<span></span>' : '<button class="clr" type="button" data-on="' + !!cur + '" title="Вернуть цвет по умолчанию">сброс</button>');
     row.querySelectorAll('.sw button').forEach(function (b) { b.addEventListener('click', function () { o.onSet(b.dataset.c, true); }); });
     var inp = row.querySelector('input[type=color]'), hex = row.querySelector('.hex');
     inp.addEventListener('input', function () { var l = inp.parentNode; l.dataset.on = 'true'; l.style.setProperty('--c', inp.value); hex.value = inp.value.toUpperCase(); hex.dataset.tpl = 'false'; o.onSet(inp.value, false); });
@@ -769,6 +860,8 @@
   var openVars = {};
   function renderVars() {
     var t = T(), box = v('vars'); box.innerHTML = '';
+    v('photosH').textContent = t.perVar ? 'Баннеры' + (t.variants.length ? ' · ' + t.variants.length : '') : 'Фото';
+    if (t.perVar) return renderCards(t, box);
     t.variants.forEach(function (va, idx) {
       var el = document.createElement('div');
       el.className = 'var'; el.dataset.hidden = String(!!va.hidden);
@@ -778,7 +871,7 @@
         (t.varExtra ? '<span class="var__tint" style="background:' + (normHex(va.tint) || '#07505a') + '" title="Цвет фона"></span>' : '') +
         '<input class="var__name" type="text" aria-label="Название варианта" value="' + esc(va.name) + '">' +
         '<button class="btn btn--sm" type="button" data-act="hide">' + ic(va.hidden ? 'eye' : 'eyeOff') + (va.hidden ? 'Показать' : 'Скрыть') + '</button></div>' +
-        '<details' + ((openVars[t.id + ':' + va.id] != null ? openVars[t.id + ':' + va.id] : t.varExtra && t.variants.length === 1) ? ' open' : '') + '><summary>' + (t.varExtra ? 'Цвет фона и кадр' : 'Кадр и затемнение') + (overN ? ' · правок по размерам: ' + overN : '') + '</summary><div class="var__body">' +
+        '<details' + ((openVars[t.id + ':' + va.id] != null ? openVars[t.id + ':' + va.id] : t.varExtra && t.variants.length === 1) ? ' open' : '') + '><summary><span>' + (t.varExtra ? 'Цвет фона и кадр' : 'Кадр и затемнение') + (overN ? ' · правок по размерам: ' + overN : '') + '</span><svg class="bv__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS.chevron + '</svg></summary><div class="var__body">' +
         (t.varExtra ? '<div class="var__tintbox"></div><button class="btn btn--sm var__auto" type="button" data-act="autotint" title="Цвет фона под главный оттенок фото, с читаемым белым текстом">' + ic('palette') + 'Подобрать по фото</button>' : '<div class="var__tintbox"></div>') +
         t.sliders.map(function (s) { return slider(s[0], s[1], va[s[0]] != null ? va[s[0]] : 0, s[2], s[3]); }).join('') +
         '<div class="var__btns">' +
@@ -790,7 +883,10 @@
         el.querySelector('.var__tintbox').appendChild(colorRow({ label: 'Цвет фона', value: normHex(va.tint) || '#07505a', tpl: '#07505a', swatches: TINTS, noReset: true,
           onSet: function (h, full) { va.tint = h || '#07505a'; el.querySelector('.var__tint').style.background = va.tint; if (full) renderVars(); scheduleStage(); } }));
       }
-      el.querySelector('details').addEventListener('toggle', function (e) { openVars[t.id + ':' + va.id] = e.currentTarget.open; });
+      el.querySelector('details').addEventListener('toggle', function (e) {
+        var on = e.currentTarget.open; openVars[t.id + ':' + va.id] = on;
+        if (on) box.querySelectorAll('.var details[open]').forEach(function (d) { if (d !== e.currentTarget) d.open = false; });
+      });
       el.querySelector('.var__name').addEventListener('input', function (e) { va.name = e.target.value; scheduleStage(); });
       el.querySelectorAll('input[type=range]').forEach(function (inp) {
         inp.addEventListener('input', function () { va[inp.name] = +inp.value; inp.nextElementSibling.textContent = (+inp.value).toFixed(2); scheduleStage(); });
@@ -803,6 +899,112 @@
         if (act === 'fgdel') { va.fgFile = null; if (!va.builtin) delBlob(va.id + ':fg'); }
         if (act === 'overdel') va.over = {};
         if (act === 'autotint') { b.disabled = true; autoTint(urls[va.id].bg).then(function (h) { if (h) { va.tint = h; toast('Цвет фона подобран по фото: ' + h.toUpperCase()); } renderVars(); scheduleStage(); }); return; }
+        if (act === 'del') { t.variants.splice(idx, 1); if (!va.builtin) { delBlob(va.id + ':bg'); delBlob(va.id + ':fg'); } }
+        renderAll();
+      });
+      box.appendChild(el);
+    });
+  }
+
+  /* ================= TopSort: карточки баннеров ================= */
+  function vField(k, label, va, extra) { return '<label class="f">' + label + '<input type="text" data-vf="' + k + '" value="' + esc(va.v[k] != null ? va.v[k] : '') + '"' + (extra || '') + '></label>'; }
+  function vToggle(k, label, va) { return '<label class="tg"><input type="checkbox" data-vc="' + k + '"' + (va.v[k] ? ' checked' : '') + '><span>' + label + '</span></label>'; }
+  function cardSub(va) { return [va.v.title, va.v.price].map(function (x) { return String(x || '').trim(); }).filter(Boolean).join(' · ') || 'Без текста'; }
+  var TEXT_KEYS = ['title', 'price', 'titleScale', 'details', 'showDetails', 'btn', 'note', 'showNote', 'href'];
+  function selectBanner(t, id, scroll) {
+    t.activeId = id; renderVars(); markTiles(t); save();
+    if (scroll) { var c = v('vars').querySelector('.bv[data-id="' + id + '"]'); if (c) c.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+  }
+  function markTiles(t) { document.querySelectorAll('#stage .tile[data-vid]').forEach(function (tl) { tl.dataset.sel = String(!!t.perVar && tl.dataset.vid === t.activeId); }); }
+  async function dupBanner(t, va, idx) {
+    var id = 'v' + Date.now().toString(36), blob = null;
+    try { blob = va.builtin ? await (await fetch(urls[va.id].bg)).blob() : await getBlob(va.id + ':bg'); } catch (e) {}
+    if (!blob) return toast('Не получилось скопировать фото — загрузите его ещё раз');
+    await putBlob(id + ':bg', blob);
+    urls[id] = { bg: URL.createObjectURL(blob) };
+    var nv = clone(va); nv.id = id; nv.builtin = false; nv.name = (va.name + ' — копия').slice(0, 48); nv.file = va.file; nv.fgFile = null; nv.hidden = false;
+    t.variants.splice(idx + 1, 0, nv); t.activeId = id;
+    renderAll(); toast('Копия баннера добавлена — поменяйте тексты для другого офера');
+  }
+  function renderCards(t, box) {
+    t.variants.forEach(function (va, idx) {
+      var open = va.id === t.activeId, el = document.createElement('div');
+      el.className = 'bv'; el.dataset.id = va.id; el.dataset.open = String(open); el.dataset.hidden = String(!!va.hidden);
+      var overN = Object.keys(va.over || {}).length, kf = t.id + ':' + va.id;
+      var h = '<div class="bv__head" role="button" tabindex="0" aria-expanded="' + open + '">' +
+        '<img class="var__thumb" alt="" src="' + esc(urls[va.id].bg) + '">' +
+        '<span class="var__tint" style="background:' + (normHex(va.tint) || '#07505a') + '" title="Цвет фона"></span>' +
+        '<div class="bv__t"><input class="var__name" type="text" aria-label="Название баннера" value="' + esc(va.name) + '"><span class="bv__sub">' + esc(cardSub(va)) + '</span></div>' +
+        '<button class="btn btn--sm btn--icon bv__hide" type="button" data-act="hide" aria-label="' + (va.hidden ? 'Показать баннер' : 'Скрыть баннер') + '" title="' + (va.hidden ? 'Показать баннер' : 'Скрыть баннер') + '">' + ic(va.hidden ? 'eye' : 'eyeOff') + '</button>' +
+        '<svg class="bv__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS.chevron + '</svg></div>';
+      if (open) {
+        h += '<div class="bv__body">' +
+          '<div class="bv__acts">' +
+            '<button class="btn btn--sm" type="button" data-act="dup" title="Копия с тем же фото — для другого офера">' + ic('copy') + 'Дублировать</button>' +
+            '<button class="btn btn--sm" type="button" data-act="zip" title="PNG ×2 этого баннера во всех выбранных размерах">' + ic('download') + 'Скачать</button>' +
+            '<button class="btn btn--sm btn--icon bv__del" type="button" data-act="del" aria-label="Удалить баннер" title="Удалить баннер">' + ic('trash') + '</button>' +
+          '</div>' +
+          '<section class="bv__grp"><div class="bv__gh"><h3>Тексты</h3><button class="btn btn--sm" type="button" data-act="all" title="Скопировать тексты и ссылку этого баннера во все остальные. Маркировка и цвет фона не меняются.">' + ic('layers') + 'Ко всем</button></div>' +
+            vField('title', 'Название', va) + vField('price', 'Цена', va) +
+            '<label class="slider sz"><span>Размер названия</span><input type="range" min="0.6" max="1.6" step="0.05" data-vr="titleScale" value="' + (va.v.titleScale || 1) + '" aria-label="Размер названия"><output>' + Math.round((va.v.titleScale || 1) * 100) + '%</output></label>' +
+            '<div class="bv__f" data-off="' + !va.v.showDetails + '"><div class="bv__gh"><span class="cg__t">Детали</span>' + vToggle('showDetails', 'Показать', va) + '</div>' + vField('details', 'Пункты · через «|»', va) + '</div>' +
+            vField('btn', 'Текст кнопки', va) +
+            '<div class="bv__f" data-off="' + !va.v.showNote + '"><div class="bv__gh"><span class="cg__t">Сноска</span>' + vToggle('showNote', 'Показать', va) + '</div>' + vField('note', 'Текст', va) + '</div>' +
+            vField('href', 'Ссылка', va, ' spellcheck="false"') +
+          '</section>' +
+          '<section class="bv__grp" data-off="' + !va.v.showOrd + '"><div class="bv__gh"><h3>Маркировка</h3>' + vToggle('showOrd', 'Показывать', va) + '</div><div class="bv__gb">' +
+            vField('advertiser', 'Рекламодатель', va, ' placeholder="ООО «Название» или ИП Иванов Иван Иванович"') +
+            vField('inn', 'ИНН', va, ' inputmode="numeric" placeholder="10 или 12 цифр"') +
+            vField('erid', 'erid', va, ' spellcheck="false" placeholder="Токен из ОРД ВК для этого креатива"') +
+            '<label class="slider sz"><span>Прозрачность текста</span><input type="range" min="0.3" max="1" step="0.01" data-vr="ordOpacity" value="' + (va.v.ordOpacity != null ? va.v.ordOpacity : 0.78) + '" aria-label="Прозрачность текста маркировки"><output>' + Math.round((va.v.ordOpacity != null ? va.v.ordOpacity : 0.78) * 100) + '%</output></label>' +
+            '<p class="note">Мелкой строкой в правом нижнем углу. Пустые поля в строку не попадают.</p>' +
+          '</div></section>' +
+          '<details class="bv__grp"' + (openVars[kf] ? ' open' : '') + '><summary><span>Фон и кадр' + (overN ? ' · правок по размерам: ' + overN : '') + '</span><svg class="bv__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS.chevron + '</svg></summary><div class="bv__gb">' +
+            '<div class="var__tintbox"></div><button class="btn btn--sm var__auto" type="button" data-act="autotint" title="Цвет фона под главный оттенок фото, с читаемым белым текстом">' + ic('palette') + 'Подобрать по фото</button>' +
+            t.sliders.map(function (sl) { return slider(sl[0], sl[1], va[sl[0]] != null ? va[sl[0]] : 0, sl[2], sl[3]); }).join('') +
+            (overN ? '<div class="var__btns"><button class="btn btn--sm" type="button" data-act="overdel">' + ic('reset') + 'Сбросить правки кадра</button></div>' : '') +
+          '</div></details>' +
+        '</div>';
+      }
+      el.innerHTML = h;
+      var head = el.querySelector('.bv__head');
+      function toggle() { t.activeId = open ? null : va.id; renderVars(); markTiles(t); save(); }
+      head.addEventListener('click', function (e) { if (e.target.closest('input, button')) return; toggle(); });
+      head.addEventListener('keydown', function (e) { if (e.target !== head) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      el.querySelector('.var__name').addEventListener('input', function (e) { va.name = e.target.value; scheduleStage(); });
+      if (open) {
+        el.querySelector('.var__tintbox').appendChild(colorRow({ label: 'Цвет фона', value: normHex(va.tint) || '#07505a', tpl: '#07505a', swatches: TINTS, noReset: true,
+          onSet: function (c, full) { va.tint = c || '#07505a'; el.querySelector('.var__tint').style.background = va.tint; if (full) renderVars(); scheduleStage(); } }));
+        el.querySelector('details').addEventListener('toggle', function (e) { openVars[kf] = e.currentTarget.open; });
+        var sub = el.querySelector('.bv__sub');
+        el.querySelectorAll('[data-vf]').forEach(function (inp) {
+          inp.addEventListener('input', function () { va.v[inp.dataset.vf] = inp.value; sub.textContent = cardSub(va); scheduleStage(); });
+        });
+        el.querySelectorAll('[data-vc]').forEach(function (inp) {
+          inp.addEventListener('change', function () { va.v[inp.dataset.vc] = inp.checked; var g = inp.closest('.bv__f, .bv__grp'); if (g) g.dataset.off = String(!inp.checked); scheduleStage(); });
+        });
+        el.querySelectorAll('[data-vr]').forEach(function (sz) {
+          sz.addEventListener('input', function () { va.v[sz.dataset.vr] = +sz.value; sz.nextElementSibling.textContent = Math.round(sz.value * 100) + '%'; scheduleStage(); });
+        });
+        el.querySelectorAll('input[type=range][name]').forEach(function (inp) {
+          inp.addEventListener('input', function () { va[inp.name] = +inp.value; inp.nextElementSibling.textContent = (+inp.value).toFixed(2); scheduleStage(); });
+        });
+      }
+      el.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-act]'); if (!b) return;
+        var act = b.dataset.act;
+        if (act === 'hide') { va.hidden = !va.hidden; return renderAll(); }
+        if (act === 'dup') { b.disabled = true; dupBanner(t, va, idx); return; }
+        if (act === 'zip') return zipJob(b, t.sizes.filter(function (sz2) { return t.sizesOn.indexOf(sz2.id) > -1; }), [va]);
+        if (act === 'all') {
+          var others = t.variants.length - 1;
+          if (!others) return toast('Других баннеров пока нет');
+          if (!confirm('Скопировать тексты и ссылку баннера «' + va.name + '» во все остальные (' + others + ')? Их тексты заменятся. Маркировка и цвет фона не изменятся.')) return;
+          t.variants.forEach(function (x) { if (x !== va) TEXT_KEYS.forEach(function (k) { x.v[k] = va.v[k]; }); });
+          renderAll(); return toast('Тексты применены ко всем баннерам: ' + others);
+        }
+        if (act === 'overdel') va.over = {};
+        if (act === 'autotint') { b.disabled = true; autoTint(urls[va.id].bg).then(function (c) { if (c) { va.tint = c; toast('Цвет фона подобран по фото: ' + c.toUpperCase()); } renderVars(); scheduleStage(); }); return; }
         if (act === 'del') { t.variants.splice(idx, 1); if (!va.builtin) { delBlob(va.id + ':bg'); delBlob(va.id + ':fg'); } }
         renderAll();
       });
@@ -843,14 +1045,19 @@
     return { bg: urls[va.id].bg, fg: va.fgFile ? urls[va.id].fg : null, logo: 'img/' + lf };
   }
   function markup(s, va, mode) { var t = T(); return t.markup(t, s, va, srcFor(t, va, mode), eff(va, s.id)); }
-  function fname(s, va) { return T().prefix + '-' + s.id + '-' + slug(va.name); }
+  function fname(s, va) { return T().prefix + '-' + s.id + '-' + slug(va.v && va.v.title ? va.v.title + ' ' + va.name : va.name); }
 
   /* ================= сцена ================= */
-  function scaleFor(s) { return Math.min(s.w < 100 ? 2 : 1, 300 / s.h, 900 / s.w); }
+  // превью не шире доступного места: на узких экранах баннер уменьшается, страница не скроллится вбок
+  var stageAvail = 900;
+  function scaleFor(s) { return Math.min(s.w < 100 ? 2 : 1, 300 / s.h, 900 / s.w, stageAvail / s.w); }
+  var lastStageW = 0;
+  addEventListener('resize', function () { if (mode) return; var w = v('stage').clientWidth; if (Math.abs(w - lastStageW) > 8) scheduleStage(); });
   var stageTimer = null;
   function scheduleStage() { clearTimeout(stageTimer); stageTimer = setTimeout(function () { renderStage(); save(); }, 30); }
   function renderStage() {
     var t = T(), stage = v('stage'); stage.innerHTML = '';
+    lastStageW = stage.clientWidth; stageAvail = Math.max(200, lastStageW - 34);
     var shown = t.variants.filter(function (x) { return !x.hidden; });
     var sizes = t.sizes.filter(function (s) { return t.sizesOn.indexOf(s.id) > -1; });
     if (!t.variants.length) {
@@ -873,14 +1080,14 @@
       card.querySelector('[data-zip]').addEventListener('click', function (e) { zipJob(e.currentTarget, [s]); });
       var tiles = card.querySelector('.tiles');
       shown.forEach(function (va) {
-        var tl = document.createElement('div'); tl.className = 'tile';
+        var tl = document.createElement('div'); tl.className = 'tile'; tl.dataset.vid = va.id; tl.dataset.sel = String(!!t.perVar && va.id === t.activeId);
         var over = (va.over || {})[s.id];
         tl.innerHTML = '<div class="frame" style="width:' + Math.round(s.w * sc) + 'px;height:' + Math.round(s.h * sc) + 'px" title="Перетащите фото, чтобы поправить кадр. Зум — кнопки «−» и «+» или Alt + колесо. Двойной клик — сброс.">' + markup(s, va) + '</div>' +
           '<div class="tile__cap"><b>' + esc(va.name) + '</b>' + (over ? '<button class="btn btn--sm tile__over" type="button" data-a="reset" title="Вернуть общий кадр (или двойной клик по баннеру)">' + ic('reset') + 'кадр изменён</button>' : '') +
           '<span class="zoom"><button class="btn btn--sm btn--icon" type="button" data-a="zout" aria-label="Уменьшить зум" title="Уменьшить зум">' + ic('zoomOut') + '</button><button class="btn btn--sm btn--icon" type="button" data-a="zin" aria-label="Увеличить зум" title="Увеличить зум">' + ic('zoomIn') + '</button></span>' +
           '<button class="btn btn--sm" type="button" data-a="png" title="Скачать PNG в двойном размере">' + ic('download') + 'PNG ×2</button><button class="btn btn--sm" type="button" data-a="html" title="Скачать HTML-файл">' + ic('fileCode') + 'HTML</button><button class="btn btn--sm" type="button" data-a="code" title="Показать код для сайта">' + ic('code') + 'Код</button></div>';
         var ban = tl.querySelector('.frame > a'); ban.style.transform = 'scale(' + sc + ')'; if (t.vals.hoverPreview) ban.classList.add('is-hover');
-        tl.style.width = Math.max(Math.round(s.w * sc), 230) + 'px';
+        tl.style.width = Math.min(Math.max(Math.round(s.w * sc), 230), stageAvail) + 'px';
         bindDrag(tl.querySelector('.frame'), ban, s, va, sc);
         tl.querySelector('[data-a=png]').addEventListener('click', function (e) { job(e.currentTarget, function () { return exportPNG(s, va).then(function (b) { return saveFile(fname(s, va) + '@2x.png', b); }); }); });
         tl.querySelector('[data-a=html]').addEventListener('click', function (e) { job(e.currentTarget, function () { return buildStandalone(s, va).then(function (h) { return saveFile(fname(s, va) + '.html', new Blob([h], { type: 'text/html' })); }); }); });
@@ -932,6 +1139,7 @@
       var st = start; start = null; frame.classList.remove('is-drag');
       if (st.moved && st.last) { lastTap[key] = 0; commitOver(va, s.id, st.last); return; }
       if (ev && ev.type === 'pointercancel') return;
+      if (t.perVar && t.activeId !== va.id) { lastTap[key] = Date.now(); selectBanner(t, va.id, true); return; }
       // двойное нажатие без движения — вернуть общий кадр
       var now = Date.now();
       if (now - (lastTap[key] || 0) < 350) { lastTap[key] = 0; if (va.over && va.over[s.id]) { delete va.over[s.id]; renderAll(); toast('Кадр этого размера сброшен'); } }
@@ -1028,11 +1236,12 @@
         if (t.id === 'topsort' && r.w <= r.h) vertical++;
         var nv = Object.assign({ id: id, name: base.slice(0, 40), file: slug(base) + r.ext, fgFile: null, ar: r.w / r.h, hidden: false, over: {} }, clone(t.newVariant));
         if (t.varExtra) { var auto = await autoTint(urls[id].bg); if (auto) nv.tint = auto; }
+        if (t.perVar) { var av = activeVa(t) || t.variants[t.variants.length - 1]; nv.v = pickV(t, av && av.v); t.activeId = id; }
         t.variants.push(nv);
       } catch (e) { toast(e.message || 'Не получилось загрузить фото'); }
     }
     renderAll();
-    toast(vertical ? 'Фото добавлены. ' + vertical + ' из них не горизонтальные — мастер TopSort требует горизонтальные.' : 'Фото добавлены — они уже во всех размерах');
+    toast(vertical ? 'Фото добавлены. ' + vertical + ' не горизонтальные — замените их.' : 'Фото добавлены — они уже во всех размерах');
   }
   v('upload').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
   v('uploadFg').addEventListener('change', async function (e) {
@@ -1227,9 +1436,9 @@
       '<style>\n' + css + '\nhtml,body{margin:0}body{display:grid;place-items:center;min-height:100vh;background:#f0f1f6}\n</style>\n</head>\n<body>\n' +
       markup(s, va, src) + '\n</body>\n</html>\n';
   }
-  async function zipJob(btn, sizes) {
+  async function zipJob(btn, sizes, only) {
     if (!window.JSZip) return toast('Архиватор не загрузился — скачайте PNG по одному');
-    var t = T(), shown = t.variants.filter(function (x) { return !x.hidden; });
+    var t = T(), shown = only || t.variants.filter(function (x) { return !x.hidden; });
     if (!shown.length) return toast('Сначала добавьте фото');
     var total = sizes.length * shown.length, n = 0, zip = new JSZip();
     btn.disabled = true;
@@ -1240,7 +1449,7 @@
       }
       toast('Собираю архив…');
       var blob = await zip.generateAsync({ type: 'blob' });
-      await saveFile(sizes.length === 1 ? t.prefix + '-' + sizes[0].id + '@2x.zip' : t.prefix + '-banners@2x.zip', blob);
+      await saveFile(only ? fname({ id: 'all' }, only[0]).replace('-all-', '-') + '@2x.zip' : sizes.length === 1 ? t.prefix + '-' + sizes[0].id + '@2x.zip' : t.prefix + '-banners@2x.zip', blob);
       toast('Сохранено');
     } catch (e) { toast(errText(e)); }
     btn.disabled = false;
@@ -1263,7 +1472,16 @@
     v('lead').textContent = mode ? EXTRA[mode].lead : T().lead;
     document.querySelectorAll('.tpanel').forEach(function (p) { p.hidden = p.dataset.panel !== cur; });
     document.querySelectorAll('[data-only]').forEach(function (p) { p.hidden = p.dataset.only !== cur; });
-    v('dropHint').textContent = cur === 'topsort' ? 'Нажмите или перетащите сюда — только горизонтальные фото. Каждое фото станет вариантом.' : 'Нажмите или перетащите сюда — можно несколько. Каждое фото станет вариантом.';
+    v('panel').dataset.tpl = cur;
+    v('gcard').open = !!gOpen()[cur];
+    var names = [];
+    v('gcard').querySelectorAll('.el__head h2').forEach(function (h) {
+      if (h.closest('.tpanel[hidden], [data-only][hidden]')) return;
+      var tp = h.closest('.tpanel'); if (tp && tp.dataset.panel !== cur) return;
+      var n = (h.firstChild && h.firstChild.nodeValue || '').trim(); if (n) names.push(names.length ? n.toLowerCase() : n);
+    });
+    v('gcardSub').textContent = names.join(', ');
+    v('dropHint').textContent = cur === 'topsort' ? 'Только горизонтальные фото' : 'Можно несколько файлов';
   }
   v('tabs').addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -1280,16 +1498,76 @@
   }
   window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if ((TEMPLATES[h] || EXTRA[h]) && h !== active()) switchTo(h); });
 
-  function renderAll() { renderTabs(); fillFields(); renderVars(); renderSizes(); renderColors(); renderSegs(); syncOff(); renderStage(); save(); }
+  /* ================= пояснения → тултипы «i» у заголовков ================= */
+  var tipBox = document.createElement('div'); tipBox.className = 'tipbox'; tipBox.id = 'tipbox'; tipBox.setAttribute('role', 'tooltip'); tipBox.hidden = true; document.body.appendChild(tipBox);
+  var tipOn = null;
+  function tipShow(b) {
+    tipOn = b; tipBox.textContent = b.dataset.tip; tipBox.hidden = false; b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-describedby', 'tipbox');
+    var r = b.getBoundingClientRect(), w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+    var x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - 24)), y = r.bottom + 8;
+    if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 8);
+    tipBox.style.left = x + 'px'; tipBox.style.top = y + 'px';
+  }
+  function tipHide() { if (!tipOn) return; tipOn.setAttribute('aria-expanded', 'false'); tipOn.removeAttribute('aria-describedby'); tipOn = null; tipBox.hidden = true; }
+  function tipHead(n, panel) {
+    var g = n.closest('.bv__grp'); if (g) return g.querySelector('h3, summary');
+    var el = n.closest('.el'); if (el) return el.querySelector('.el__head h2') || el.querySelector('h2');
+    for (var x = n; x && x !== panel; x = x.parentElement) {
+      for (var p = x.previousElementSibling; p; p = p.previousElementSibling) { if (p.tagName === 'H2') return p; }
+    }
+    return null;
+  }
+  function addTip(h, text, only) {
+    var b = only ? h.querySelector(':scope > .tip[data-only="' + only + '"]') : h.querySelector(':scope > .tip:not([data-only])');
+    if (b) { b.dataset.tip += '\n\n' + text; return; }
+    b = document.createElement('button'); b.type = 'button'; b.className = 'tip'; b.textContent = 'i';
+    b.setAttribute('aria-label', 'Подсказка'); b.setAttribute('aria-expanded', 'false'); b.dataset.tip = text; if (only) b.dataset.only = only;
+    h.appendChild(b);
+  }
+  function tipify(panel) {
+    panel.querySelectorAll('p.note').forEach(function (n) {
+      var text = n.textContent.trim(); if (!text) return;
+      if (n.dataset.tipto === 'colors') {
+        panel.querySelectorAll('.tpanel').forEach(function (tp) { var c = tp.querySelector('[data-colors]'), el = c && c.closest('.el'), h = el && el.querySelector('h2'); if (h) addTip(h, text); });
+        return n.remove();
+      }
+      var tp = n.closest('.tpanel'), cap = panel.querySelector('.pg__cap');
+      if (n.classList.contains('rule') && tp && cap) { addTip(cap, text, tp.dataset.panel); return n.remove(); }
+      var h = tipHead(n, panel); if (!h) return;
+      addTip(h, text); n.remove();
+    });
+  }
+  ['panel', 'cpanel'].forEach(function (id) {
+    var P = v(id); tipify(P);
+    new MutationObserver(function () { if (P.querySelector('p.note')) tipify(P); }).observe(P, { childList: true, subtree: true });
+  });
+  document.addEventListener('pointerover', function (e) { var b = e.target.closest && e.target.closest('.tip'); if (b && e.pointerType === 'mouse') tipShow(b); });
+  document.addEventListener('pointerout', function (e) { var b = e.target.closest && e.target.closest('.tip'); if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget) && document.activeElement !== b) tipHide(); });
+  document.addEventListener('focusin', function (e) { if (e.target.classList && e.target.classList.contains('tip')) tipShow(e.target); });
+  document.addEventListener('focusout', function (e) { if (e.target === tipOn) tipHide(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.tip');
+    if (b) { e.preventDefault(); e.stopPropagation(); if (tipOn === b && e.pointerType !== 'mouse' && e.detail) tipHide(); else tipShow(b); return; }
+    tipHide();
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') tipHide(); });
+  addEventListener('scroll', tipHide, true); addEventListener('resize', tipHide);
+
+  function gOpen() { try { return JSON.parse(localStorage.getItem('ytb-gcard') || '{}') || {}; } catch (e) { return {}; } }
+  function setGOpen(k, on) { var o = gOpen(); o[k] = on; try { localStorage.setItem('ytb-gcard', JSON.stringify(o)); } catch (e) {} }
+  document.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('gcard')) setGOpen(d.dataset.gk || cur, d.open); }, true);
+
+  function renderAll() { ensureV(T()); renderTabs(); fillFields(); renderVars(); renderSizes(); renderColors(); renderSegs(); syncOff(); renderStage(); save(); }
 
   v('stage').addEventListener('click', function (e) { if (e.target.closest('.frame')) e.preventDefault(); });
   v('reset').addEventListener('click', function () {
     if (mode) return EXTRA[mode].reset();
     var t = T();
     t.vals = clone(t.defaults.vals); t.state = clone(t.defaults.state); t.colors = {};
+    if (t.perVar) t.variants.forEach(function (x) { x.v = pickV(t, t.vals); });
     var b = t.variants.find(function (x) { return x.builtin; });
     if (b) { var keep = b.hidden; Object.assign(b, clone(t.builtin)); b.hidden = keep; }
-    renderAll(); toast('Тексты и настройки шаблона «' + t.name + '» сброшены. Загруженные фото остались.');
+    renderAll(); toast('Тексты и настройки вкладки «' + t.name + '» сброшены. Загруженные фото остались.');
   });
 
   /* мост для дополнительных вкладок (assets/igc.js) */

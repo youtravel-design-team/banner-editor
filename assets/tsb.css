@@ -10,6 +10,7 @@
      --ts-chip-bg, --ts-chip-color — плашка деталей
      --ts-note         — сноска
      --ts-title-scale  — множитель размера названия (1 = как в мастере)
+     --ts-ord-a        — непрозрачность строки маркировки 0…1 (по умолчанию .78)
    Логотип: data-logo="tl|tr|br" + <img class="tsb__logo">; в правом верхнем углу он встаёт рядом с маркировкой.
    ========================================================================== */
 
@@ -122,8 +123,8 @@
 
 /* маркировка рекламы (ОРД): очень мелкая строка в правом нижнем углу; data-ord="on" */
 .tsb__ord { position: absolute; z-index: 3; right: 10px; bottom: 5px; max-width: calc(var(--w) - var(--photo-l) - 20px); margin: 0;
-  font-size: 8px; line-height: 10px; font-weight: 400; letter-spacing: 0; color: rgba(255, 255, 255, .78);
-  text-align: right; text-shadow: 0 0 3px rgba(0, 0, 0, .55); white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
+  font-size: 8px; line-height: 10px; font-weight: 400; letter-spacing: 0; color: rgba(255, 255, 255, var(--ts-ord-a, .78));
+  text-align: right; text-shadow: 0 0 3px rgba(0, 0, 0, calc(var(--ts-ord-a, .78) * .705)); white-space: normal; overflow-wrap: anywhere; pointer-events: none; }
 .tsb[data-size="343x188"] .tsb__ord { right: 8px; bottom: 4px; max-width: 220px; font-size: 7px; line-height: 9px; }
 .tsb[data-ord="on"] .tsb__logo--br { bottom: 24px; }
 .tsb[data-size="343x188"][data-ord="on"] .tsb__logo--br { bottom: 24px; }
