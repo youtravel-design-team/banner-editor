@@ -306,13 +306,14 @@
   }
   function tileHTML(s, i, num, sc) {
     return '<div class="tile igc-tile" data-i="' + i + '" data-sel="' + (i === st.sel) + '" style="width:' + Math.round(W * sc) + 'px">' +
-      '<div class="frame igc-frame" style="width:' + Math.round(W * sc) + 'px;height:' + Math.round(H * sc) + 'px">' + slideHTML(s, ';transform:scale(' + sc + ');transform-origin:0 0;position:absolute;left:0;top:0') + '</div>' +
-      '<div class="tile__cap"><b>' + String(num).padStart(2, '0') + ' · ' + TYPES[s.type].short + '</b>' +
+      '<div class="tile__bar"><b>' + String(num).padStart(2, '0') + ' · ' + TYPES[s.type].short + '</b>' +
       '<button class="btn btn--sm btn--icon" type="button" data-mv="-1" aria-label="Сдвинуть влево" title="Сдвинуть влево"' + (i ? '' : ' disabled') + '>←</button>' +
       '<button class="btn btn--sm btn--icon" type="button" data-mv="1" aria-label="Сдвинуть вправо" title="Сдвинуть вправо"' + (i < st.slides.length - 1 ? '' : ' disabled') + '>→</button>' +
       '<button class="btn btn--sm btn--icon" type="button" data-dup aria-label="Дублировать" title="Дублировать">' + ic('copy') + '</button>' +
-      '<button class="btn btn--sm btn--icon" type="button" data-del aria-label="Удалить слайд" title="Удалить слайд">' + ic('trash') + '</button>' +
-      '<button class="btn btn--sm" type="button" data-png title="Скачать PNG в двойном размере 2160×2680">' + ic('download') + 'PNG ×2</button></div></div>';
+      '<button class="btn btn--sm btn--icon" type="button" data-del aria-label="Удалить слайд" title="Удалить слайд">' + ic('trash') + '</button>' + '</div>' +
+      '<div class="frame igc-frame" style="width:' + Math.round(W * sc) + 'px;height:' + Math.round(H * sc) + 'px">' + slideHTML(s, ';transform:scale(' + sc + ');transform-origin:0 0;position:absolute;left:0;top:0') + '</div>' +
+      '<div class="tile__cap tile__dl">' +
+      '<button class="btn btn--sm" type="button" data-png title="PNG в двойном размере 2160×2680 — чёткая на любых экранах">' + ic('download') + 'Скачать слайд</button></div></div>';
   }
   // масштаб превью: выбранный S/M/L, но не шире доступного места (на телефоне слайд уменьшается)
   function zoomFit() { var a = (v('cstage').clientWidth || 9999) - 34; return Math.min(st.zoom, Math.max(.12, a / W)); }
@@ -323,13 +324,13 @@
     var S = v('cstage'), sc = zoomFit(), h = [], G = groups();
     h.push('<section class="card igc-bar"><div class="card__head" style="margin:0"><h3>' + (G.length > 1 ? 'Карусели · ' + G.length : 'Карусель') + '<span>1080×1340 · превью ' + Math.round(sc * 100) + '%</span></h3>' +
       '<div class="hbtns">' + seg('data-zoom', [['0.22', 'S'], ['0.3', 'M'], ['0.42', 'L']], String(st.zoom)) +
-      (G.length > 1 ? '<button class="btn btn--sm" type="button" data-zipall>' + ic('download') + 'ZIP: все карусели PNG ×2</button>' : '') +
+      (G.length > 1 ? '<button class="btn btn--sm" type="button" data-zipall title="Архив ZIP, картинки PNG в двойном размере — чёткие на любых экранах">' + ic('download') + allLabel() + '</button>' : '') +
       '<button class="btn btn--sm" type="button" data-add-cover>+ Новая карусель</button></div></div></section>');
     if (!st.slides.length) h.push('<section class="card empty">Добавьте обложку — с неё начнётся карусель.</section>');
     G.forEach(function (g) {
       var first = st.slides[g.idx[0]], last = g.idx[g.idx.length - 1];
       h.push('<section class="card igc-group" data-g="' + g.n + '" data-cur="' + (g.idx.indexOf(st.sel) > -1) + '"><div class="card__head"><h3>Карусель ' + g.n + '<span>' + g.idx.length + ' ' + plural(g.idx.length) + (isCover(first) ? '' : ' · без обложки') + '</span></h3>' +
-        '<button class="btn btn--sm btn--acc" type="button" data-zipg="' + g.n + '">' + ic('download') + 'ZIP: карусель ' + g.n + ' PNG ×2</button></div><div class="tiles igc-tiles">');
+        '<button class="btn btn--sm" type="button" data-zipg="' + g.n + '" title="Архив ZIP, картинки PNG в двойном размере — чёткие на любых экранах">' + ic('download') + 'Скачать карусель ' + g.n + '</button></div><div class="tiles igc-tiles">');
       g.idx.forEach(function (i, k) { h.push(tileHTML(st.slides[i], i, k + 1, sc)); });
       h.push('<div class="igc-more" style="width:' + Math.round(W * sc) + 'px;height:' + Math.round(H * sc) + 'px"><span>Добавить карточку</span>' +
         '<button class="btn btn--sm" type="button" data-addin="cardC" data-end="' + last + '">+ ' + TYPES.cardC.short + '</button>' +
@@ -338,7 +339,9 @@
     });
     S.innerHTML = h.join('');
     S.querySelectorAll('.igc-frame').forEach(function (f) { bindFrame(f, +f.parentElement.dataset.i); });
+    if (Y.zipAllLabel) Y.zipAllLabel();
   }
+  function allLabel() { var n = st.slides.length, G = groups(); return (G.length > 1 ? 'Скачать все карусели' : 'Скачать карусель') + (n ? ' · ' + n + ' ' + plural(n) : ''); }
   function plural(n) { var m = n % 10, c = n % 100; return m === 1 && c !== 11 ? 'слайд' : (m >= 2 && m <= 4 && (c < 12 || c > 14) ? 'слайда' : 'слайдов'); }
   var stT = null;
   function later() { clearTimeout(stT); stT = setTimeout(function () { renderStage(); save(); }, 40); }
@@ -612,7 +615,7 @@
   Y.register('carousel', {
     name: 'Карусели',
     lead: 'Обложка и карточки для карусели Instagram 1080×1340 одной серией. Фото, стикеры и облачко двигаются мышью прямо в слайде.',
-    zipLabel: 'ZIP: все карусели PNG ×2',
+    zipLabel: function () { return allLabel(); },
     render: function () { ready.then(function () { renderPanel(); renderStage(); }); },
     drop: dropFiles,
     zip: zip,

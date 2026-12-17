@@ -61,8 +61,10 @@
   label.f { display: block; margin: 0 0 10px; font-size: 12px; color: var(--muted); }
   label.f input[type=text] { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--field); font: inherit; font-size: 14px; color: var(--ink); }
   :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-  .row { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
-  .row input[type=checkbox] { accent-color: var(--acc); width: 16px; height: 16px; margin: 0; }
+  .row { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 8px; }
+  .row input[type=checkbox] { accent-color: var(--acc); flex: none; width: 16px; height: 16px; margin: 2px 0 0; }
+  .row label { line-height: 20px; }
+  .pg--photos > .row { margin: 12px 0 0; }
   .seg { display: flex; background: var(--field); border-radius: 10px; padding: 3px; gap: 3px; margin-bottom: 12px; }
   .seg button { flex: 1; border: 0; background: transparent; padding: 7px 4px; border-radius: 8px; font: inherit; font-size: 13px; cursor: pointer; color: var(--muted); }
   .seg button[aria-pressed=true] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); font-weight: 600; }
@@ -151,6 +153,11 @@
   .tile__cap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
   .tile__cap b { color: var(--ink); font-weight: 600; margin-right: auto; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile__over { color: var(--acc); }
+  /* над баннером — работа с кадром, под баннером — скачивание (прижато влево) */
+  .tile__bar { display: flex; align-items: center; gap: 6px; min-height: 30px; font-size: 12px; color: var(--muted); }
+  .tile__bar b { color: var(--ink); font-weight: 600; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tile__bar .btn { gap: 4px; flex: none; }
+  .tile__dl { justify-content: flex-start; }
   .status { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
     background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: calc(100vw - 32px); }
   .empty { padding: 32px; text-align: center; color: var(--muted); }
@@ -339,7 +346,7 @@
       <p class="lead" id="lead"></p>
     </div>
     <div class="hbtns">
-      <button class="btn" type="button" id="zipAll" data-icon="download">ZIP: все PNG ×2</button>
+      <button class="btn btn--acc" type="button" id="zipAll" data-icon="download" title="Архив ZIP, картинки PNG в двойном размере — чёткие на любых экранах">Скачать всё</button>
       <button class="btn" type="button" id="reset" data-icon="reset">Сбросить настройки</button>
     </div>
   </header>
@@ -941,7 +948,7 @@
         h += '<div class="bv__body">' +
           '<div class="bv__acts">' +
             '<button class="btn btn--sm" type="button" data-act="dup" title="Копия с тем же фото — для другого офера">' + ic('copy') + 'Дублировать</button>' +
-            '<button class="btn btn--sm" type="button" data-act="zip" title="PNG ×2 этого баннера во всех выбранных размерах">' + ic('download') + 'Скачать</button>' +
+            '<button class="btn btn--sm" type="button" data-act="zip" title="Архив ZIP: этот баннер во всех выбранных размерах, PNG в двойном размере">' + ic('download') + 'Скачать баннер</button>' +
             '<button class="btn btn--sm btn--icon bv__del" type="button" data-act="del" aria-label="Удалить баннер" title="Удалить баннер">' + ic('trash') + '</button>' +
           '</div>' +
           '<section class="bv__grp"><div class="bv__gh"><h3>Тексты</h3><button class="btn btn--sm" type="button" data-act="all" title="Скопировать тексты и ссылку этого баннера во все остальные. Маркировка и цвет фона не меняются.">' + ic('layers') + 'Ко всем</button></div>' +
@@ -1076,16 +1083,17 @@
       var sc = scaleFor(s);
       var card = document.createElement('section'); card.className = 'card';
       card.innerHTML = '<div class="card__head"><h3>' + s.id.replace('x', '×') + '<span>' + t.groups[s.g] + (s.note ? ' · ' + s.note : '') + (sc < 1 ? ' · превью ' + Math.round(sc * 100) + '%' : '') + '</span></h3>' +
-        '<button class="btn btn--sm" type="button" data-zip>' + ic('download') + 'ZIP: PNG ×2 всех вариантов</button></div><div class="tiles"></div>';
+        '<button class="btn btn--sm" type="button" data-zip title="Архив ZIP, картинки PNG в двойном размере — чёткие на любых экранах">' + ic('download') + 'Скачать размер · ' + shown.length + ' ' + filesWord(shown.length) + '</button></div><div class="tiles"></div>';
       card.querySelector('[data-zip]').addEventListener('click', function (e) { zipJob(e.currentTarget, [s]); });
       var tiles = card.querySelector('.tiles');
       shown.forEach(function (va) {
         var tl = document.createElement('div'); tl.className = 'tile'; tl.dataset.vid = va.id; tl.dataset.sel = String(!!t.perVar && va.id === t.activeId);
         var over = (va.over || {})[s.id];
-        tl.innerHTML = '<div class="frame" style="width:' + Math.round(s.w * sc) + 'px;height:' + Math.round(s.h * sc) + 'px" title="Перетащите фото, чтобы поправить кадр. Зум — кнопки «−» и «+» или Alt + колесо. Двойной клик — сброс.">' + markup(s, va) + '</div>' +
-          '<div class="tile__cap"><b>' + esc(va.name) + '</b>' + (over ? '<button class="btn btn--sm tile__over" type="button" data-a="reset" title="Вернуть общий кадр (или двойной клик по баннеру)">' + ic('reset') + 'кадр изменён</button>' : '') +
-          '<span class="zoom"><button class="btn btn--sm btn--icon" type="button" data-a="zout" aria-label="Уменьшить зум" title="Уменьшить зум">' + ic('zoomOut') + '</button><button class="btn btn--sm btn--icon" type="button" data-a="zin" aria-label="Увеличить зум" title="Увеличить зум">' + ic('zoomIn') + '</button></span>' +
-          '<button class="btn btn--sm" type="button" data-a="png" title="Скачать PNG в двойном размере">' + ic('download') + 'PNG ×2</button><button class="btn btn--sm" type="button" data-a="html" title="Скачать HTML-файл">' + ic('fileCode') + 'HTML</button><button class="btn btn--sm" type="button" data-a="code" title="Показать код для сайта">' + ic('code') + 'Код</button></div>';
+        tl.innerHTML = '<div class="tile__bar"><b>' + esc(va.name) + '</b>' + (over ? '<button class="btn btn--sm tile__over" type="button" data-a="reset" title="Вернуть общий кадр этого размера (или двойной клик по баннеру)">' + ic('reset') + 'Сбросить кадр</button>' : '') +
+          '<span class="zoom"><button class="btn btn--sm btn--icon" type="button" data-a="zout" aria-label="Уменьшить зум" title="Уменьшить зум">' + ic('zoomOut') + '</button><button class="btn btn--sm btn--icon" type="button" data-a="zin" aria-label="Увеличить зум" title="Увеличить зум">' + ic('zoomIn') + '</button></span>' + '</div>' +
+          '<div class="frame" style="width:' + Math.round(s.w * sc) + 'px;height:' + Math.round(s.h * sc) + 'px" title="Перетащите фото, чтобы поправить кадр. Зум — кнопки «−» и «+» или Alt + колесо. Двойной клик — сброс.">' + markup(s, va) + '</div>' +
+          '<div class="tile__cap tile__dl">' +
+          '<button class="btn btn--sm" type="button" data-a="png" title="PNG в двойном размере — чёткая на любых экранах">' + ic('download') + 'Скачать картинку</button><button class="btn btn--sm" type="button" data-a="html" title="Готовый баннер одним HTML-файлом">' + ic('fileCode') + 'HTML-файл</button><button class="btn btn--sm" type="button" data-a="code" title="Показать код для сайта">' + ic('code') + 'Код для сайта</button></div>';
         var ban = tl.querySelector('.frame > a'); ban.style.transform = 'scale(' + sc + ')'; if (t.vals.hoverPreview) ban.classList.add('is-hover');
         tl.style.width = Math.min(Math.max(Math.round(s.w * sc), 230), stageAvail) + 'px';
         bindDrag(tl.querySelector('.frame'), ban, s, va, sc);
@@ -1468,7 +1476,7 @@
       box.appendChild(b);
     });
     v('mainLayout').hidden = !!mode; v('extraLayout').hidden = !mode;
-    v('zipAll').lastChild.textContent = mode ? EXTRA[mode].zipLabel : 'ZIP: все PNG ×2';
+    zipAllLabel();
     v('lead').textContent = mode ? EXTRA[mode].lead : T().lead;
     document.querySelectorAll('.tpanel').forEach(function (p) { p.hidden = p.dataset.panel !== cur; });
     document.querySelectorAll('[data-only]').forEach(function (p) { p.hidden = p.dataset.only !== cur; });
@@ -1557,6 +1565,14 @@
   function setGOpen(k, on) { var o = gOpen(); o[k] = on; try { localStorage.setItem('ytb-gcard', JSON.stringify(o)); } catch (e) {} }
   document.addEventListener('toggle', function (e) { var d = e.target; if (d.classList && d.classList.contains('gcard')) setGOpen(d.dataset.gk || cur, d.open); }, true);
 
+  function filesWord(n) { var m = n % 10, c = n % 100; return m === 1 && c !== 11 ? 'файл' : (m >= 2 && m <= 4 && (c < 12 || c > 14) ? 'файла' : 'файлов'); }
+  function zipAllLabel() {
+    var b = v('zipAll'); if (!b || !b.lastChild) return;
+    if (mode) { var zl = EXTRA[mode].zipLabel; b.lastChild.textContent = typeof zl === 'function' ? zl() : zl; return; }
+    var t = T(), n = t.variants.filter(function (x) { return !x.hidden; }).length * t.sizesOn.length;
+    b.lastChild.textContent = 'Скачать всё' + (n ? ' · ' + n + ' ' + filesWord(n) : '');
+  }
+
   function renderAll() { ensureV(T()); renderTabs(); fillFields(); renderVars(); renderSizes(); renderColors(); renderSegs(); syncOff(); renderStage(); save(); }
 
   v('stage').addEventListener('click', function (e) { if (e.target.closest('.frame')) e.preventDefault(); });
@@ -1573,6 +1589,7 @@
   /* мост для дополнительных вкладок (assets/igc.js) */
   var booted = false, wantTab = null;
   window.YTB = {
+    zipAllLabel: function () { zipAllLabel(); },
     ic: ic, esc: esc, typo: typo, toast: toast, normHex: normHex, hexRgb: hexRgb, loadImage: loadImage,
     putBlob: putBlob, getBlob: getBlob, delBlob: delBlob, saveFile: saveFile, errText: errText, job: job, DS_COLORS: DS_COLORS,
     register: function (id, api) { EXTRA[id] = api; if (EXORDER.indexOf(id) < 0) EXORDER.push(id); if (booted) { if (wantTab === id) switchTo(id); else renderTabs(); } }
