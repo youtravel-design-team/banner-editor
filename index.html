@@ -352,7 +352,7 @@
             <label class="f">Рекламодатель<input type="text" data-f="advertiser" placeholder="ООО «Название» или ИП Иванов Иван Иванович"></label>
             <label class="f">ИНН<input type="text" data-f="inn" inputmode="numeric" placeholder="10 или 12 цифр"></label>
             <label class="f">erid<input type="text" data-f="erid" spellcheck="false" placeholder="Токен из ОРД ВК для этого креатива"></label>
-            <p class="note">Мелкой строкой в правом нижнем углу: «Реклама. Рекламодатель, ИНН. erid». Пустые поля в строку не попадают.</p>
+            <p class="note">Мелкой строкой в правом нижнем углу: «Рекламодатель, ИНН. erid». Пустые поля в строку не попадают.</p>
           </div>
         </section>
         <section class="el">
@@ -563,7 +563,7 @@
         var dot = '<i class="tsb__dot"></i>';
         var lg = T.state.logo, logo = lg ? '<img class="tsb__logo' + (lg !== 'tr' ? ' tsb__logo--' + lg : '') + '" src="' + esc(src.logo) + '" alt="YouTravel.me">' : '';
         var ordParts = [V.advertiser, V.inn ? 'ИНН ' + V.inn : ''].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
-        var ord = V.showOrd && (ordParts.length || String(V.erid || '').trim()) ? 'Реклама. ' + (ordParts.length ? ordParts.join(', ') + '. ' : '') + (String(V.erid || '').trim() ? 'erid:\u00a0' + String(V.erid).trim() : '') : '';
+        var ord = V.showOrd && (ordParts.length || String(V.erid || '').trim()) ? (ordParts.length ? ordParts.join(', ') + '. ' : '') + (String(V.erid || '').trim() ? 'erid:\u00a0' + String(V.erid).trim() : '') : '';
         o.push('<a class="tsb" data-size="' + s.id + '"' + (lg ? ' data-logo="' + lg + '"' : '') + (ord ? ' data-ord="on"' : '') + ' style="' + style + '" href="' + esc(V.href) + '">');
         o.push(i + '<div class="tsb__photo"><div class="tsb__layer"><img src="' + esc(src.bg) + '" alt=""></div></div>');
         o.push(i + '<div class="tsb__tint"></div>');
