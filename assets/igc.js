@@ -313,10 +313,10 @@
       '<button class="btn btn--sm btn--icon" type="button" data-del aria-label="Удалить слайд" title="Удалить слайд">' + ic('trash') + '</button>' + '</div>' +
       '<div class="frame igc-frame" style="width:' + Math.round(W * sc) + 'px;height:' + Math.round(H * sc) + 'px">' + slideHTML(s, ';transform:scale(' + sc + ');transform-origin:0 0;position:absolute;left:0;top:0') + '</div>' +
       '<div class="tile__cap tile__dl">' +
-      '<button class="btn btn--sm" type="button" data-png title="PNG в двойном размере 2160×2680 — чёткая на любых экранах">' + ic('download') + 'Скачать слайд</button></div></div>';
+      '<button class="btn btn--sm" type="button" data-png title="Скачать слайд: PNG в двойном размере 2160×2680 — чёткая на любых экранах">' + ic('download') + 'Скачать</button></div></div>';
   }
   // масштаб превью: выбранный S/M/L, но не шире доступного места (на телефоне слайд уменьшается)
-  function zoomFit() { var a = (v('cstage').clientWidth || 9999) - 34; return Math.min(st.zoom, Math.max(.12, a / W)); }
+  function zoomFit() { var a = (v('cstage').clientWidth || 9999) - 34 - 2 * (window.YTB_canvasPad ? window.YTB_canvasPad() : 20); return Math.min(st.zoom, Math.max(.12, a / W)); }
   var lastCW = 0;
   addEventListener('resize', function () { var c = v('cstage'); if (!c.offsetParent) return; if (Math.abs(c.clientWidth - lastCW) > 8) renderStage(); });
   function renderStage() {

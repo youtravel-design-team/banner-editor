@@ -143,6 +143,11 @@
   .card__head h3 { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; }
   .card__head h3 span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
   .tiles { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  /* холст под баннерами: точечная сетка, как рабочая область в Figma; на экспорт не влияет */
+  .card .tiles { --canvas-pad: 20px; padding: var(--canvas-pad); border-radius: 12px; background-color: var(--field);
+    background-image: radial-gradient(circle, color-mix(in srgb, var(--muted) 38%, transparent) 1px, transparent 1.5px);
+    background-size: 16px 16px; background-position: 8px 8px; }
+  @media (max-width: 600px) { .card .tiles { --canvas-pad: 12px; } }
   .tile { display: grid; gap: 8px; min-width: 0; max-width: 100%; }
   .frame { position: relative; overflow: hidden; border-radius: 4px; cursor: grab; touch-action: none; max-width: 100%; }
   .frame.is-drag { cursor: grabbing; }
@@ -157,7 +162,13 @@
   .tile__bar { display: flex; align-items: center; gap: 6px; min-height: 30px; font-size: 12px; color: var(--muted); }
   .tile__bar b { color: var(--ink); font-weight: 600; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile__bar .btn { gap: 4px; flex: none; }
+  /* в обычных баннерах и TopSort над баннером только кнопки кадра, справа; название — в подсказке при наведении */
+  .tile__bar--tools { justify-content: flex-end; }
+  /* иконки-кнопки той же высоты, что и кнопки с подписью в той же строке */
+  .tile__bar .btn, .tile__dl .btn { min-height: 30px; display: inline-flex; align-items: center; justify-content: center; }
   .tile__dl { justify-content: flex-start; }
+  /* полоса над баннером и подпись под ним не расширяют плитку: ширину задаёт сам баннер, длинное название обрезается многоточием */
+  .tile__bar, .tile__cap { width: 0; min-width: 100%; }
   .status { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
     background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: calc(100vw - 32px); }
   .empty { padding: 32px; text-align: center; color: var(--muted); }
@@ -306,8 +317,11 @@
   #cstage { gap: 16px; }
   .igc-bar { padding: 12px 16px; }
   .igc-group .card__head { margin-bottom: 12px; }
-  .igc-more { display: grid; align-content: center; justify-items: center; gap: 8px; border: 1.5px dashed var(--line); border-radius: 4px; color: var(--muted); font-size: 12px; padding: 12px; text-align: center; }
-  .igc-more:hover { border-color: var(--acc); }
+  /* зона «Добавить карточку» на холсте: контрастный пунктир и полупрозрачная подложка панели, чтобы не сливаться с точками */
+  .igc-more { display: grid; align-content: center; justify-items: center; gap: 8px; border: 1.5px dashed color-mix(in srgb, var(--muted) 75%, transparent); border-radius: 6px;
+    background: color-mix(in srgb, var(--panel) 85%, transparent); color: var(--muted); font-size: 12px; padding: 12px; text-align: center; transition: border-color .15s ease-out; }
+  .igc-more:hover, .igc-more:focus-within { border-color: var(--acc); }
+  @media (prefers-reduced-motion: reduce) { .igc-more { transition: none; } }
   .igc-frame .igc__ph, .igc-frame .igc__stk, .igc-frame .igc__cloud { cursor: grab; }
   .card__head .hbtns .seg { margin: 0; }
   .card__head .hbtns .seg button { padding: 4px 10px; }
@@ -1064,7 +1078,7 @@
   function scheduleStage() { clearTimeout(stageTimer); stageTimer = setTimeout(function () { renderStage(); save(); }, 30); }
   function renderStage() {
     var t = T(), stage = v('stage'); stage.innerHTML = '';
-    lastStageW = stage.clientWidth; stageAvail = Math.max(200, lastStageW - 34);
+    lastStageW = stage.clientWidth; stageAvail = Math.max(200, lastStageW - 34 - 2 * canvasPad());
     var shown = t.variants.filter(function (x) { return !x.hidden; });
     var sizes = t.sizes.filter(function (s) { return t.sizesOn.indexOf(s.id) > -1; });
     if (!t.variants.length) {
@@ -1089,13 +1103,13 @@
       shown.forEach(function (va) {
         var tl = document.createElement('div'); tl.className = 'tile'; tl.dataset.vid = va.id; tl.dataset.sel = String(!!t.perVar && va.id === t.activeId);
         var over = (va.over || {})[s.id];
-        tl.innerHTML = '<div class="tile__bar"><b>' + esc(va.name) + '</b>' + (over ? '<button class="btn btn--sm tile__over" type="button" data-a="reset" title="Вернуть общий кадр этого размера (или двойной клик по баннеру)">' + ic('reset') + 'Сбросить кадр</button>' : '') +
+        tl.innerHTML = '<div class="tile__bar tile__bar--tools">' + (over ? '<button class="btn btn--sm tile__over" type="button" data-a="reset" title="Вернуть общий кадр этого размера (или двойной клик по баннеру)">' + ic('reset') + 'Сбросить кадр</button>' : '') +
           '<span class="zoom"><button class="btn btn--sm btn--icon" type="button" data-a="zout" aria-label="Уменьшить зум" title="Уменьшить зум">' + ic('zoomOut') + '</button><button class="btn btn--sm btn--icon" type="button" data-a="zin" aria-label="Увеличить зум" title="Увеличить зум">' + ic('zoomIn') + '</button></span>' + '</div>' +
-          '<div class="frame" style="width:' + Math.round(s.w * sc) + 'px;height:' + Math.round(s.h * sc) + 'px" title="Перетащите фото, чтобы поправить кадр. Зум — кнопки «−» и «+» или Alt + колесо. Двойной клик — сброс.">' + markup(s, va) + '</div>' +
+          '<div class="frame" style="width:' + Math.round(s.w * sc) + 'px;height:' + Math.round(s.h * sc) + 'px" title="' + esc(va.name) + ' — перетащите фото, чтобы поправить кадр. Зум — кнопки «−» и «+» или Alt + колесо. Двойной клик — сброс.">' + markup(s, va) + '</div>' +
           '<div class="tile__cap tile__dl">' +
-          '<button class="btn btn--sm" type="button" data-a="png" title="PNG в двойном размере — чёткая на любых экранах">' + ic('download') + 'Скачать картинку</button><button class="btn btn--sm" type="button" data-a="html" title="Готовый баннер одним HTML-файлом">' + ic('fileCode') + 'HTML-файл</button><button class="btn btn--sm" type="button" data-a="code" title="Показать код для сайта">' + ic('code') + 'Код для сайта</button></div>';
+          '<button class="btn btn--sm" type="button" data-a="png" title="Скачать картинку: PNG в двойном размере — чёткая на любых экранах">' + ic('download') + 'Скачать</button><button class="btn btn--sm" type="button" data-a="html" title="Скачать готовый баннер одним HTML-файлом">' + ic('fileCode') + 'HTML</button><button class="btn btn--sm btn--icon" type="button" data-a="code" title="Код для сайта" aria-label="Код для сайта">' + ic('code') + '</button></div>';
         var ban = tl.querySelector('.frame > a'); ban.style.transform = 'scale(' + sc + ')'; if (t.vals.hoverPreview) ban.classList.add('is-hover');
-        tl.style.width = Math.min(Math.max(Math.round(s.w * sc), 230), stageAvail) + 'px';
+        tl.style.width = Math.min(Math.max(Math.round(s.w * sc), 200), stageAvail) + 'px';
         bindDrag(tl.querySelector('.frame'), ban, s, va, sc);
         tl.querySelector('[data-a=png]').addEventListener('click', function (e) { job(e.currentTarget, function () { return exportPNG(s, va).then(function (b) { return saveFile(fname(s, va) + '@2x.png', b); }); }); });
         tl.querySelector('[data-a=html]').addEventListener('click', function (e) { job(e.currentTarget, function () { return buildStandalone(s, va).then(function (h) { return saveFile(fname(s, va) + '.html', new Blob([h], { type: 'text/html' })); }); }); });
@@ -1572,6 +1586,9 @@
     var t = T(), n = t.variants.filter(function (x) { return !x.hidden; }).length * t.sizesOn.length;
     b.lastChild.textContent = 'Скачать всё' + (n ? ' · ' + n + ' ' + filesWord(n) : '');
   }
+
+  function canvasPad() { return innerWidth <= 600 ? 12 : 20; } // отступ холста, как в CSS .card .tiles
+  window.YTB_canvasPad = canvasPad;
 
   function renderAll() { ensureV(T()); renderTabs(); fillFields(); renderVars(); renderSizes(); renderColors(); renderSegs(); syncOff(); renderStage(); save(); }
 
